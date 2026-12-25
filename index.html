@@ -15,6 +15,7 @@ body{color:var(--ink);font:16px/1.45 "Familjen Grotesk",system-ui,sans-serif;-we
 #top{top:0;padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:48px;background:linear-gradient(#0c1f26b3,#0c1f2600);pointer-events:none}
 #year{font-size:clamp(32px,9vw,46px);font-weight:600;line-height:1.05;margin:0;font-variant-numeric:tabular-nums}
 #phase{margin:4px 0 0;font-size:16px;font-weight:500}
+#who{margin:10px 0 0;font-size:15px;line-height:1.35;max-width:340px;min-height:2.7em;text-shadow:0 1px 6px #0c1f26}#who b{color:var(--warm);font-weight:600;font-size:17px;display:block}
 #co2{margin-top:12px;max-width:320px;font-size:14px}
 #co2 div{height:12px;border-radius:6px;margin:3px 0 8px;background:var(--ice)}
 #co2 div.now{background:var(--warm)}
@@ -50,7 +51,7 @@ label{flex:1;display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:8
 
 <div id="ui">
 <div id="top" hidden>
-  <p id="year">Today</p><p id="phase"></p>
+  <p id="year">Today</p><p id="phase"></p><p id="who"></p>
   <div id="co2" hidden>Ice ages: 180 to 300 parts per million of CO₂<div style="width:69%"></div>Today: above 420<div class="now" style="width:97%"></div></div>
 </div>
 <div id="bottom" hidden>
@@ -113,22 +114,23 @@ const CAPS=[];LINES.forEach(([t,s],i)=>{
 });
 
 /* ---------- Climate: what the valley holds at each moment ---------- */
-const ZERO={t:0,ice:0,top:0,sea:0,snow:0,green:1,spruce:0,pine:0,birch:0,leaf:0,grass:1,elk:0,wolf:0,rein:0,bear:0,beaver:0,mam:0,musk:0,deer:0,seal:0,bird:0,camp:0,farm:0};
+const ZERO={t:0,ice:0,top:0,sea:0,snow:0,green:1,spruce:0,pine:0,birch:0,leaf:0,grass:1,elk:0,wolf:0,rein:0,bear:0,beaver:0,mam:0,musk:0,deer:0,seal:0,bird:0,camp:0,farm:0,lion:0,saber:0,lynx:0,hyena:0,fox:0,rhino:0,merck:0,eleph:0,giant:0,bison:0,horse:0,boar:0,polar:0,crane:0,caper:0,ptarm:0,owl:0,turtle:0,adder:0,eagle:0,goose:0};
 const KEYS=Object.keys(ZERO), B=(o,p)=>({...ZERO,...p,...o});
-const W=B({spruce:1,pine:1,birch:.9,leaf:.6,elk:1,wolf:1,bird:1}), NOW=B({farm:1,leaf:.7},W);
-const TU=B({t:-8,snow:.3,green:.12,birch:.05,grass:.6,rein:1}), COLD=B({t:-13,snow:.95,green:0,grass:.1});
+const W=B({spruce:1,pine:1,birch:.9,leaf:.6,elk:1,wolf:1,bird:1}), NOW=B({farm:1,leaf:.7,bear:1,lynx:1,caper:1,crane:1,adder:1,eagle:1},W);
+const W6=B({saber:1,lion:1,bison:1,caper:1,adder:1,eagle:1},W), W4=B({t:1,bear:1,beaver:1,wolf:0,eleph:1,merck:1,saber:1,turtle:1,crane:1,eagle:1},W), W3=B({lion:1,giant:1,hyena:1,horse:1,eagle:1},W), W2=B({giant:1,merck:1,boar:1,lynx:1,caper:1,eagle:1},W);
+const TU=B({t:-8,snow:.3,green:.12,birch:.05,grass:.6,rein:1,fox:1,ptarm:1,owl:1,goose:1}), COLD=B({t:-13,snow:.95,green:0,grass:.1});
 const ICE=B({t:-18,snow:1,green:0,grass:0,ice:1}), TOP=B({top:1},ICE);
 const MELT=B({t:-4,snow:.15,green:.15,grass:.25,sea:.05});
-const EEM=B({t:2,spruce:.5,pine:.7,birch:1,leaf:1,deer:1,bird:1,bear:1});
-const STEP=B({t:-9,snow:.38,green:.3,grass:1,mam:1,musk:1}), FJ=B({t:-2,snow:.08,green:.25,grass:.2,sea:1,seal:1});
-const KF=[[0,0,NOW],[16,0,NOW],[19,6e4,B({farm:0},NOW)],[27.5,6e5,W],[44,59e4,W],[57,56e4,B({t:-3,snow:.12,green:.75,leaf:.35},W)],
-[63,555e3,B({t:-5,snow:.2,green:.5,leaf:0,birch:.6,elk:.9,wolf:.8},W)],[70,548e3,TU],[73.8,543e3,B({snow:.6},TU)],[76,541e3,COLD],[81,536e3,ICE],[82.6,53e4,ICE],
+const EEM=B({t:2,spruce:.5,pine:.7,birch:1,leaf:1,deer:1,bird:1,bear:1,wolf:1,eleph:1,merck:1,giant:1,boar:1,hyena:1,turtle:1,adder:1,crane:1,eagle:1});
+const STEP=B({t:-9,snow:.38,green:.3,grass:1,mam:1,musk:1,rhino:1,lion:1,bison:1,horse:1,wolf:1,fox:1,ptarm:1,owl:1,goose:1}), FJ=B({t:-2,snow:.08,green:.25,grass:.2,sea:1,seal:1,polar:1,goose:1});
+const KF=[[0,0,NOW],[16,0,NOW],[19,6e4,B({farm:0},NOW)],[27.5,6e5,W6],[44,59e4,W6],[57,56e4,B({t:-3,snow:.12,green:.75,leaf:.35},W6)],
+[63,555e3,B({t:-5,snow:.2,green:.5,leaf:0,birch:.6,elk:.9,wolf:.8,bison:.8,lion:.8,saber:.4},W)],[70,548e3,TU],[73.8,543e3,B({snow:.6},TU)],[76,541e3,COLD],[81,536e3,ICE],[82.6,53e4,ICE],
 [87,52e4,MELT],[90,515e3,B({t:-2,green:.6,birch:.8,bird:.6,grass:.8},MELT)],[93,51e4,B({t:-1,green:.9,birch:.9,pine:.9,bird:1,sea:0,snow:0},MELT)],[97,5e5,W],[99,48e4,W],[101.5,435e3,COLD],[104.5,43e4,ICE],[116.6,425e3,ICE],
-[119,42e4,MELT],[122,41e4,B({t:1,bear:1,beaver:1,wolf:0},W)],[129,395e3,B({t:1,bear:1,beaver:1,wolf:0},W)],[131,36e4,COLD],[133,35e4,ICE],[136.2,34e4,ICE],
-[139,33e4,W],[142,32e4,W],[147,25e4,TU],[149,245e3,TU],[151.5,215e3,W],[153.6,2e5,W],[156,16e4,ICE],[158.5,14e4,TOP],[173,135e3,TOP],[175,131e3,ICE],
+[119,42e4,MELT],[122,41e4,W4],[129,395e3,W4],[131,36e4,COLD],[133,35e4,ICE],[136.2,34e4,ICE],
+[139,33e4,W3],[142,32e4,W3],[147,25e4,B({rhino:1,horse:1},TU)],[149,245e3,B({rhino:1,horse:1},TU)],[151.5,215e3,W2],[153.6,2e5,W2],[156,16e4,ICE],[158.5,14e4,TOP],[173,135e3,TOP],[175,131e3,ICE],
 [179,125e3,EEM],[192,118e3,EEM],[198,9e4,B({snow:.5,rein:.7},TU)],[200,75e3,COLD],[202.2,65e3,ICE],[203.8,6e4,ICE],[207,5e4,STEP],[221.8,45e3,STEP],
 [224.5,3e4,COLD],[227,23e3,ICE],[229,21e3,TOP],[233.5,18e3,TOP],[235.8,13e3,ICE],[240.5,10200,B({ice:.36},FJ)],[253,9900,B({ice:.1},FJ)],
-[256.5,9500,B({t:-1,green:.7,sea:.1,grass:.7})],[259,9000,B({birch:.9,bird:.6})],[261,8500,B({birch:1,pine:.9,elk:1,bird:1})],[264,7000,B({t:1,birch:1,pine:1,leaf:.5,elk:1,bird:1,camp:1})],[266.5,4500,B({t:1,birch:1,pine:1,leaf:.5,elk:1,bird:1,camp:1})],
+[256.5,9500,B({t:-1,green:.7,sea:.1,grass:.7})],[259,9000,B({birch:.9,bird:.6})],[261,8500,B({birch:1,pine:.9,elk:1,bird:1,bear:1,wolf:1,beaver:1,crane:1,eagle:1})],[264,7000,B({t:1,birch:1,pine:1,leaf:.5,elk:1,bird:1,bear:1,wolf:1,beaver:1,lynx:1,caper:1,adder:1,crane:1,eagle:1,camp:1})],[266.5,4500,B({t:1,birch:1,pine:1,leaf:.5,elk:1,bird:1,bear:1,wolf:1,beaver:1,lynx:1,caper:1,adder:1,crane:1,eagle:1,camp:1})],
 [270,2500,B({birch:.9,camp:0,farm:.1},W)],[274,300,NOW],[276,0,NOW],[321,0,B({t:1},NOW)]];
 const SMOOTH=['snow','sea','top'];
 function stateAt(T){
@@ -336,23 +338,96 @@ const make={
    ...[1,-1].flatMap(s=>chain([V(s*.24,-.35,.9),V(s*.42,-1.0,1.3),V(s*.68,-1.35,1.85),V(s*.72,-1.15,2.4),V(s*.45,-.65,2.65),V(s*.2,-.38,2.55)],.12,.04,9).map(g=>[g,'#efe4c8'])),...eyes(.44,.22,.82,.035)]}),
  seal:()=>{const g=new THREE.Group();g.add(new THREE.Mesh(join([[ball(0,-.05,0,.3,.26,.85,14),'#5c646a'],[ball(0,.2,.75,.19,.2,.24),'#666f75'],[ball(0,.15,.95,.1,.09,.1),'#7f888d'],[ball(0,.18,1.05,.03,.025,.02,6),'#111111'],...eyes(.11,.26,.9,.03),[ball(0,-.03,-.75,.17,.15,.35,10),'#5c646a'],...[1,-1].flatMap(s=>[[limb(V(s*.05,-.03,-1),V(s*.16,-.03,-1.35),.06,.03),'#4a5257'],[limb(V(s*.24,-.12,.35),V(s*.5,-.25,.1),.08,.04),'#4a5257']])]),hide));g.userData={swim:1};return g}
 };
+/* More animals: predators, giants, birds and reptiles */
+const sized=(s,parts)=>parts.map(([g,c])=>[g.scale(s,s,s),c]);
+const catHead=(s,c,pale,x=[])=>sized(s,[[limb(V(0,-.14,-.2),V(0,.14,.28),.27,.14,12),c],[ball(0,.17,.35,.175,.17,.21),c],[ball(0,.085,.54,.105,.085,.12),pale],[ball(0,.14,.655,.038,.026,.02,6),'#3a2422'],...ears(.125,.32,.3,.055,.06,c),...eyes(.085,.215,.515,.019),...x]);
+const tail=(pts,r1,r2,c,tip)=>[...chain(pts,r1,r2,8).map(g=>[g,c]),...(tip?[[ball(pts[pts.length-1].x,pts[pts.length-1].y,pts[pts.length-1].z,r2*1.9,r2*2.4,r2*1.9,8),tip]]:[])];
+const mane=(pts,w,h,c)=>pts.map(([y,z])=>[ball(0,y,z,w,h,h,8),c]);
+Object.assign(make,{
+ lion:()=>beast({leg:.74,len:1.8,dep:.64,wid:.46,c:'#b3935f',dark:'#9c7d50',belly:'#dccbaa',lr:.07,ny:.35,dip:.3,hump:.12,hoof:'#9c7d50',body:(y,l)=>tail([V(0,y+.1,-l*1),V(0,y-.25,-l*1.35),V(0,y-.55,-l*1.45),V(0,y-.6,-l*1.7)],.05,.028,'#b3935f','#3d2c1e'),head:c=>catHead(1.12,c,'#e0d2b6')}),
+ saber:()=>beast({leg:.86,len:1.6,dep:.66,wid:.46,c:'#9a7146',dark:'#7f5a38',belly:'#d3bd98',lr:.075,ny:.55,dip:.3,hump:.42,hoof:'#7f5a38',body:(y,l,d,w)=>[...tail([V(0,y,-l*1),V(0,y-.22,-l*1.18)],.05,.035,'#9a7146','#4a3322'),...[1,-1].flatMap(s=>[0,1,2,3,4].map(i=>[ball(s*w*.93,y+d*(.35-.3*(i%2)),l*(.45-i*.24),.02,.055,.07,6),'#7a5534']))],
+   head:c=>catHead(1.1,c,'#dccdb0',[1,-1].map(s=>[limb(V(s*.055,.06,.6),V(s*.06,-.12,.625),.019,.004,6),'#f6efdc']))}),
+ lynx:()=>beast({leg:.44,len:.82,dep:.32,wid:.25,c:'#a08158',dark:'#8c7150',belly:'#ddd0b8',lr:.042,ny:.4,dip:.3,hoof:'#8c7150',body:(y,l,d,w)=>[...tail([V(0,y+.06,-l),V(0,y-.02,-l*1.25)],.035,.03,'#a08158','#17130f'),...[1,-1].flatMap(s=>[0,1,2,3,4,5].map(i=>[ball(s*w*.93,y+d*(i%2?.4:-.05),l*(.6-i*.24),.012,.026,.03,6),'#4a3726']))],
+   head:c=>catHead(.68,c,'#eae0cd',[1,-1].flatMap(s=>[[new THREE.ConeGeometry(.055,.17,5).translate(s*.125,.41,.29),'#6b5238'],[limb(V(s*.125,.46,.29),V(s*.13,.535,.285),.013,.004,4),'#14110f'],[ball(s*.15,.05,.4,.05,.1,.06,7),'#ddd0b8']]))}),
+ hyena:()=>beast({leg:.64,len:1.2,dep:.52,wid:.38,c:'#9b8564',dark:'#4a3d31',belly:'#8d7a5e',lr:.05,ny:.6,dip:.55,hump:.55,hoof:'#2c241d',body:(y,l,d,w)=>[...tail([V(0,y,-l),V(0,y-.3,-l*1.15)],.045,.05,'#4a3d31','#241c16'),...[1,-1].flatMap(s=>Array.from({length:11},(_,i)=>[ball(s*w*.94,y+d*(.45-.42*(i%3)),l*(.75-i*.15),.016,.045,.05,6),'#43362b'])),...mane([[y+d*1.2,l*.62],[y+d*1.14,l*.48],[y+d*1.06,l*.34],[y+d*.97,l*.2]],.04,.085,'#5b4a38')],
+   head:c=>[[limb(V(0,-.12,-.15),V(0,.12,.22),.23,.15,10),c],[ball(0,.16,.3,.14,.14,.17),c],[limb(V(0,.13,.36),V(0,.06,.6),.1,.066,8),'#3d3128'],[ball(0,.09,.61,.035,.03,.025,6),'#0f0d0c'],...ears(.12,.31,.24,.055,.075,'#4a3d31'),...eyes(.085,.2,.42,.016)]}),
+ fox:()=>beast({leg:.2,len:.52,dep:.22,wid:.18,c:'#e9eef0',dark:'#d3dade',belly:'#ffffff',lr:.024,ny:.35,dip:.4,hoof:'#d3dade',body:(y,l)=>[[ball(0,y-.02,-l*1.75,.075,.075,.22,9),'#f5f8f9']],
+   head:(c,k)=>[[limb(V(0,-.03,-.06),V(0,.06,.09),.09,.07,8),c],[ball(0,.085,.13,.068,.065,.075),c],[limb(V(0,.07,.17),V(0,.05,.27),.036,.018,7),c],[ball(0,.056,.275,.014,.013,.012,6),'#111111'],...[1,-1].map(s=>[new THREE.ConeGeometry(.026,.06,5).translate(s*.042,.16,.1),k]),...eyes(.036,.1,.19,.009)]}),
+ rhino:()=>beast({leg:.66,len:2.7,dep:1.3,wid:1.02,c:'#72503a',dark:'#543a2a',lr:.17,hump:.6,ny:-.05,dip:.3,body:(y,l,d,w)=>[[(()=>{const g=new THREE.CylinderGeometry(w*.99,w*1.07,.8,32,2,true),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)<-.3)p.setY(i,p.getY(i)-(i%3)*.08);return flat(g.scale(1,1,l/w*.96).translate(0,y-.42,0))})(),'#5b3f2c'],...tail([V(0,y+.2,-l),V(0,y-.35,-l*1.1)],.06,.03,'#543a2a','#2c1e15')],
+   head:(c,k)=>[[ball(0,-.05,.1,.42,.45,.45),c],[ball(0,-.15,.55,.25,.29,.48),c],[ball(0,-.27,.98,.19,.19,.2),k],...chain([V(0,-.12,1.02),V(0,.3,1.22),V(0,.75,1.24),V(0,1.12,1.1)],.13,.015,9).map(g=>[g,'#3f362e']),...chain([V(0,.08,.62),V(0,.35,.7),V(0,.52,.7)],.11,.015,8).map(g=>[g,'#3f362e']),...ears(.2,.25,.2,.06,.14,k),...eyes(.225,-.05,.68,.028)]}),
+ merck:()=>beast({leg:.95,len:2.6,dep:1.2,wid:.95,c:'#7b7065',dark:'#635950',lr:.15,hump:.2,ny:.1,dip:.55,body:(y,l)=>tail([V(0,y+.2,-l),V(0,y-.4,-l*1.08)],.05,.025,'#635950','#2a2420'),
+   head:(c,k)=>[[limb(V(0,-.1,-.2),V(0,0,.35),.42,.28,10),c],[ball(0,-.03,.6,.24,.27,.46),c],[ball(0,-.14,1.02,.18,.18,.2),k],...chain([V(0,.02,1.05),V(0,.35,1.22),V(0,.68,1.22)],.11,.012,8).map(g=>[g,'#3f3833']),...chain([V(0,.19,.68),V(0,.42,.74)],.085,.012,8).map(g=>[g,'#3f3833']),...ears(.17,.32,.25,.06,.14,k),...eyes(.215,.07,.72,.026)]}),
+ eleph:()=>beast({leg:1.85,len:3.5,dep:1.95,wid:1.55,c:'#80766d',dark:'#6b625a',lr:.28,ny:.35,dip:.14,body:(y,l)=>tail([V(0,y+.4,-l),V(0,y-.9,-l*1.08)],.08,.035,'#6b625a','#2b2623'),
+   head:(c,k)=>[[ball(0,.2,.35,.66,.76,.66,16),c],[ball(0,.78,.42,.5,.24,.34),c],[ball(0,-.15,.8,.37,.45,.34),c],...[1,-1].map(s=>[ball(s*.78,.02,.08,.09,.62,.44,12),k]),...chain([V(0,-.1,1.05),V(0,-.8,1.3),V(0,-1.5,1.33),V(0,-2.15,1.25),V(0,-2.5,1.45)],.27,.09,10).map(g=>[g,k]),
+   ...[1,-1].flatMap(s=>chain([V(s*.27,-.4,.95),V(s*.42,-.95,1.6),V(s*.52,-1.25,2.35),V(s*.5,-1.35,3.05)],.13,.035,9).map(g=>[g,'#f0e6cd'])),...eyes(.47,.2,.86,.036)]}),
+ giant:()=>beast({leg:1.12,len:2.05,dep:.82,wid:.56,c:'#8a6440',dark:'#5e432d',belly:'#cdb48f',lr:.062,hump:.6,ny:.4,dip:.75,head:(c,k)=>[[limb(V(0,-.12,-.08),V(0,.6,.42),.25,.14,10),'#c2a47c'],[ball(0,.68,.5,.115,.14,.22),c],[ball(0,.57,.74,.075,.09,.16),k],...ears(.17,.8,.4,.04,.13,c),...eyes(.105,.72,.59,.018),
+   ...[1,-1].flatMap(s=>[...chain([V(s*.06,.8,.42),V(s*.45,.95,.3),V(s*.8,1.15,.2)],.045,.05,7).map(g=>[g,'#b3946a']),[ball(0,0,0,.52,.05,.3,10).rotateZ(s*.55).translate(s*1.15,1.42,.14),'#b3946a'],
+    ...[[.9,1.3,.42,1.0,1.55,.72],[1.2,1.5,.42,1.4,1.85,.7],[1.5,1.62,.3,1.82,2.0,.42],[1.58,1.68,.1,1.95,2.1,.05],[1.4,1.55,-.1,1.7,1.9,-.3],[.5,.97,.32,.55,1.12,.62]].map(q=>[limb(V(s*q[0],q[1],q[2]),V(s*q[3],q[4],q[5]),.038,.01,5),'#c4a87e'])])]}),
+ bison:()=>beast({leg:.7,len:2.2,dep:1.12,wid:.76,c:'#5a3d28',dark:'#35241a',belly:'#4a3222',lr:.085,hump:.85,ny:-.1,dip:.45,body:(y,l,d,w)=>[[ball(0,y+.05,l*.62,w*1.08,d*1.12,l*.5),'#3b281c'],...tail([V(0,y+.25,-l),V(0,y-.4,-l*1.08)],.04,.02,'#3b281c','#1c1410')],
+   head:(c,k)=>[[ball(0,.05,.2,.27,.32,.32),k],[ball(0,-.17,.46,.16,.22,.2),k],[ball(0,-.27,.6,.1,.09,.09),'#1a1310'],[ball(0,-.46,.3,.1,.22,.12,8),'#241812'],...tines([[[.2,.18,.16],[.46,.17,.18],[.6,.38,.2],[.56,.58,.18]]],'#2c2622',.058),...eyes(.17,-.03,.47,.02)]}),
+ horse:()=>beast({leg:.8,len:1.55,dep:.66,wid:.5,c:'#b9975f',dark:'#a5854f',belly:'#dcc79f',sock:'#3a2b20',lr:.052,ny:.4,dip:1.1,body:(y,l)=>tail([V(0,y+.12,-l),V(0,y-.2,-l*1.18),V(0,y-.6,-l*1.2)],.06,.05,'#2f231a','#2f231a'),
+   head:c=>[[limb(V(0,-.16,-.16),V(0,.27,.3),.3,.17,12),c],[ball(0,.3,.38,.125,.17,.19),c],[limb(V(0,.27,.42),V(0,-.02,.76),.145,.095,10),c],[ball(0,-.05,.79,.1,.1,.1),'#e6d9bf'],...mane([[.13,-.2],[.2,-.12],[.27,-.04],[.34,.04],[.41,.12],[.46,.2],[.49,.28]],.035,.085,'#2f231a'),...[1,-1].map(s=>[new THREE.ConeGeometry(.036,.12,5).translate(s*.07,.49,.33),c]),...eyes(.122,.29,.5,.02)]}),
+ boar:()=>beast({leg:.4,len:1.25,dep:.62,wid:.42,c:'#54463b',dark:'#352c26',lr:.05,ny:0,dip:.35,hump:.4,body:(y,l,d)=>[...mane([[y+d*.75,l*.55],[y+d*.7,l*.25],[y+d*.56,-.02]],.035,.12,'#29211c'),...tail([V(0,y+.08,-l),V(0,y-.18,-l*1.08)],.022,.012,'#352c26','#1b1613')],
+   head:(c,k)=>[[ball(0,0,.05,.2,.25,.26),c],[limb(V(0,0,.15),V(0,-.12,.58),.17,.066,9),k],[ball(0,-.125,.59,.062,.055,.02,8),'#6e554b'],...[1,-1].map(s=>[limb(V(s*.07,-.13,.47),V(s*.11,-.01,.51),.016,.004,5),'#f2ead6']),...[1,-1].map(s=>[new THREE.ConeGeometry(.055,.17,5).translate(s*.12,.24,.1),k]),...eyes(.115,.04,.29,.014)]}),
+ polar:()=>{const g=beast({leg:.6,len:1.95,dep:.85,wid:.7,c:'#ece6d6',dark:'#ddd5c2',belly:'#f5f1e6',lr:.13,hump:.12,ny:.15,hoof:'#4a443c',head:(c,k)=>[[limb(V(0,-.05,-.25),V(0,.12,.4),.33,.18,10),c],[ball(0,.17,.5,.175,.165,.22),c],[ball(0,.11,.74,.09,.085,.15),k],[ball(0,.14,.885,.036,.03,.025,6),'#14110f'],...ears(.14,.31,.42,.045,.05,k),...eyes(.08,.21,.67,.016)]});g.remove(g.children[g.children.length-1]);g.userData.swim=2;return g},
+ crane:()=>fowl({leg:.58,body:[.15,.17,.3],c:'#a2a9ad',tail:'#4a5054',neck:[V(0,.05,.2),V(0,.3,.34),V(0,.6,.34)],nr:.05,nc:'#3b4145',hr:.055,hc:'#f0f1ee',cap:'#b8362b',beak:.16,bc:'#8d8a72',lc:'#33383a'}),
+ caper:()=>fowl({leg:.17,body:[.17,.18,.27],c:'#2b3338',tail:'#171c1f',fan:1,neck:[V(0,.06,.18),V(0,.2,.27),V(0,.32,.3)],nr:.085,nc:'#1f4a45',hr:.075,hc:'#1b2124',cap:'#c43527',beak:.07,bc:'#e6dcc0',lc:'#5b5148'}),
+ ptarm:()=>fowl({leg:.08,body:[.095,.1,.16],c:'#eceff0',tail:'#22282b',neck:[V(0,.04,.1),V(0,.13,.15)],nr:.05,nc:'#eceff0',hr:.048,hc:'#f5f7f7',cap:'#c43527',beak:.03,bc:'#1d1d1d',lc:'#f0f0ee'}),
+ owl:()=>fowl({leg:.06,body:[.15,.25,.14],c:'#f2f4f4',tail:'#dfe4e6',neck:[V(0,.18,0),V(0,.26,.01)],nr:.1,nc:'#f2f4f4',hr:.115,hc:'#fbfcfc',eye:'#e8b820',beak:.03,bc:'#1c1c1c',lc:'#f2f4f4',spots:1}),
+ turtle:()=>beast({leg:.06,len:.2,dep:.1,wid:.17,c:'#4b5138',dark:'#3a3f2c',lr:.018,ny:0,dip:.2,hoof:'#3a3f2c',body:(y,l)=>[[ball(0,y+.015,0,.105,.075,.135,14),'#2b2f22'],...Array.from({length:14},(_,i)=>(r=>[ball(Math.sin(i*2.4)*.105*r,y+.015+.075*Math.sqrt(1-r*r),Math.cos(i*2.4)*.135*r,.01,.006,.01,6),'#d9c24a'])(Math.sqrt((i+.5)/16)))],head:c=>[[limb(V(0,0,-.02),V(0,.03,.07),.022,.02,7),c],[ball(0,.036,.09,.024,.02,.03,8),c],...eyes(.018,.045,.1,.005)]}),
+ adder:()=>{const g=new THREE.Group(),n=20;for(let i=0;i<n;i++){const r=.026*Math.sin(Math.PI*Math.min(1,.28+i/n*.72))+.005;const m=new THREE.Mesh(join([[ball(0,r,0,r*(i?1:1.15),r*.85,.034,8),'#8f8676'],[ball((i%2?1:-1)*r*.35,r*1.62,0,r*.62,r*.28,.022,6),'#1d1916'],...(i?[]:eyes(.017,.034,.014,.005))]),hide);g.add(m)}g.userData={snake:1};return g}
+});
+function fowl(o){ // birds that walk on the ground
+  const g=new THREE.Group(),[a,b,c]=o.body,y=o.leg+b*.8,legs=[];
+  const P=[[ball(0,y,0,a,b,c,14),o.c],...[1,-1].map(s=>[ball(s*a*.82,y+b*.12,-c*.2,a*.28,b*.68,c*.95,9),o.c]),[ball(0,y+(o.fan?b*.7:-b*.1),-c*1.12,a*(o.fan?1.15:.5),o.fan?b*.95:b*.35,o.fan?.03:c*.45,10),o.tail]];
+  if(o.spots)for(let i=0;i<22;i++){const t=i*2.4,h=-.7+i*.065;P.push([ball(Math.sin(t)*a*1.0*Math.sqrt(1-h*h),y+h*b,Math.cos(t)*c*1.0*Math.sqrt(1-h*h),.012,.008,.012,5),'#5c6163'])}
+  g.add(new THREE.Mesh(join(P),hide));
+  for(const s of [1,-1]){const m=new THREE.Mesh(join([[limb(V(0,0,0),V(0,-o.leg*.97,0),Math.max(.008,o.leg*.02),.007,6),o.lc],[ball(0,-o.leg*.97,.02,.022,.006,.04,6),o.lc]]),hide);m.position.set(s*a*.4,o.leg,0);g.add(m);legs.push(m)}
+  const e=o.neck[o.neck.length-1],hd=new THREE.Mesh(join([...chain(o.neck,o.nr,o.nr*.7,8).map(q=>[q,o.nc]),[ball(e.x,e.y,e.z,o.hr,o.hr,o.hr*1.1,10),o.hc],[limb(V(0,e.y-o.hr*.1,e.z+o.hr*.8),V(0,e.y-o.hr*.3,e.z+o.hr+o.beak),o.hr*.32,.003,6),o.bc],
+    ...(o.cap?[1,-1].map(s=>[ball(s*o.hr*.55,e.y+o.hr*.62,e.z+o.hr*.25,o.hr*.42,o.hr*.2,o.hr*.42,7),o.cap]):[]),...[1,-1].map(s=>[ball(s*o.hr*(o.eye?.42:.8),e.y+o.hr*.15,e.z+o.hr*(o.eye?.95:.55),o.hr*.17,o.hr*.17,o.hr*.12,6),o.eye||'#0d0b0a'])]),hide);
+  hd.position.set(0,y,0);g.add(hd);const s=new THREE.Mesh(new THREE.CircleGeometry(1,16).rotateX(-Math.PI/2),shade);s.scale.set(a*1.6,1,c*1.4);s.position.y=.03;s.renderOrder=2;g.add(s);
+  g.userData={legs,hd,L:Math.max(.14,o.leg),dip:.5};return g}
+// Name, and what the evidence says. Shown when the phone points at an animal.
+const LIVES='lives in this part of Sweden today',SOUTH='never found this far north, but known from further south';
+const WHO={elk:['Elk',LIVES],wolf:['Wolf',LIVES],rein:['Reindeer','lives in northern Sweden today'],bear:['Brown bear',LIVES],beaver:['Beaver',LIVES],deer:['Red deer','lives in Sweden today'],mam:['Woolly mammoth','extinct, bones found in Jämtland'],musk:['Musk ox','bones found in Jämtland'],seal:['Ringed seal','lives in the Baltic today'],
+ lion:['Cave lion','extinct, '+SOUTH],saber:['Scimitar-toothed cat','extinct, never found in Sweden, but known from Germany'],lynx:['Lynx',LIVES],hyena:['Cave hyena','extinct, '+SOUTH],fox:['Arctic fox','rare, lives in the Swedish mountains today'],rhino:['Woolly rhinoceros','extinct, '+SOUTH],merck:['Forest rhinoceros','extinct, '+SOUTH],eleph:['Straight-tusked elephant','extinct, nearest finds are in Denmark'],giant:['Giant deer','extinct, bones found in southern Sweden'],
+ bison:['Steppe bison','extinct, '+SOUTH],horse:['Wild horse','bones found in southern Sweden'],boar:['Wild boar','lives in southern Sweden today'],polar:['Polar bear','bones found in southern Sweden'],crane:['Crane',LIVES],caper:['Capercaillie',LIVES],ptarm:['Ptarmigan','lives in the Swedish mountains today'],owl:['Snowy owl','rare visitor to the Swedish mountains'],turtle:['Pond turtle','once lived in southern Sweden'],adder:['Adder',LIVES],eagle:['White-tailed eagle','lives in Sweden today'],goose:['Wild geese','still fly over every spring']};
+const EXTRA=[['saber',15,-19,6,.13],['saber',-9,23,6,.12],['lion',18,-24,8,.13],['lion',22,-20,7,.12],['lion',-14,26,7,.12],['lynx',7,-12,4,.13],['lynx',12,19,5,.12],['hyena',24,-14,8,.15],['hyena',20,20,8,.14],
+ ['fox',6,-9,4,.22],['fox',-5,13,4,.2],['rhino',11,-14,5,.07],['rhino',-9,-24,6,.07],['merck',20,-13,5,.07],['merck',-7,22,5,.07],['eleph',10,-25,6,.07],['eleph',29,8,6,.065],['giant',16,-26,6,.09],['giant',22,14,6,.09],
+ ['bison',-10,-19,5,.08],['bison',25,-8,6,.08],['bison',10,27,6,.08],['horse',17,-30,9,.13],['horse',21,-27,9,.13],['horse',26,13,8,.12],['horse',23,18,8,.12],['boar',6,-11,4,.13],['boar',9,-9,4,.14],['boar',5,15,4,.12],
+ ['polar',4,-15,8,.12],['polar',-14,12,8,.1],['crane',-8,-9,3,.1],['crane',-9.5,-6,3,.09],['caper',6,-7,2.5,.12],['caper',-5,9,3,.1],['ptarm',3.5,-6,2,.14],['ptarm',4.5,-5,2,.13],['ptarm',-4,7,2,.12],['owl',-4,-8,.6,.05],['owl',9,10,.6,.05],
+ ['turtle',-3.2,-4,.8,.06],['adder',2.6,-4.4,1.2,.1],['adder',-3.4,4.6,1.2,.09]];
+const ROOM={mam:3.2,eleph:3.8,rhino:2.7,merck:2.7,giant:2.4,bison:2.3,fox:1.2,crane:1.3,caper:1,ptarm:.8,owl:1,turtle:.7,adder:1};
+let seen=null,seenBest=0;const look3=V(0,0,0),at3=V(0,0,0);
+function see(k,x,y,z){look3.set(x-G.uEye.value.x,y-G.uEye.value.y,z-G.uEye.value.z);const d=look3.length();if(d>40||d<.2)return;const c=look3.divideScalar(d).dot(at3),wide=Math.min(.5,.12+1.1/d);if(c<Math.cos(wide))return;const v=(1-c)*30+d*.05;if(v<seenBest){seenBest=v;seen=k}}
+// Big birds overhead: eagles gliding, geese in a V
+const winged=(span,chord,body,wing,head,tailC)=>{const b=new THREE.Group(),M=new THREE.MeshLambertMaterial({vertexColors:true,side:2});
+  const w=s=>{const q=[[0,chord*.5],[span*.28,chord*.62],[span*.5,chord*.1],[span*.47,-chord*.38],[span*.22,-chord*.5],[0,-chord*.42]],v=[];for(let i=1;i<q.length-1;i++)for(const p of [q[0],q[i],q[i+1]])v.push(p[0]*s,0,p[1]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return new THREE.Mesh(join([[g,wing]]),M)};
+  const l=w(1),r=w(-1);b.add(l,r,new THREE.Mesh(join([[ball(0,0,0,chord*.24,chord*.22,chord*.8,10),body],[ball(0,.02,chord*.95,chord*.14,chord*.14,chord*.24,8),head],[ball(0,0,-chord*.95,chord*.26,.02,chord*.3,8),tailC]]),M));b.traverse(o=>o.renderOrder=3);b.visible=false;scene.add(b);return {b,l,r}};
+const EAGLES=[0,1].map(()=>winged(2.3,.62,'#5b4630','#4a3826','#cbb98f','#f1ede2')),GEESE=Array.from({length:9},()=>winged(1.6,.36,'#8d8375','#6f675c','#5a5148','#ece9e2'));
+function soar(s,time){const c=G.uEye.value;
+  EAGLES.forEach(({b,l,r},i)=>{b.visible=s.eagle>.3;if(!b.visible)return;const a=time*.16+i*2.7,R=13+i*5;b.position.set(c.x+Math.sin(a)*R,c.y+8+i*3+Math.sin(time*.3+i),c.z+Math.cos(a)*R);b.rotation.set(0,a+Math.PI/2,-.22,'YXZ');const f=.12+Math.max(0,Math.sin(time*.45+i*2))**6*Math.sin(time*6)*.5;l.rotation.z=f;r.rotation.z=-f;see('eagle',b.position.x,b.position.y,b.position.z)});
+  GEESE.forEach(({b,l,r},i)=>{b.visible=s.goose>.3;if(!b.visible)return;const side=i%2?1:-1,n=Math.ceil(i/2),a=time*.11-n*.045,R=30+side*n*1.3;b.position.set(c.x+Math.sin(a)*R,c.y+14+Math.sin(time*.7+i)*.3,c.z+Math.cos(a)*R);b.rotation.y=a+Math.PI/2;const f=Math.sin(time*6.5+i)*.5+.08;l.rotation.z=f;r.rotation.z=-f;if(i<3)see('goose',b.position.x,b.position.y,b.position.z)})}
 // species, home x, home z, roaming radius, speed
 const HERD=[['elk',9,-17,5,.10],['elk',21,-9,6,.08],['elk',-6,24,6,.09],['wolf',19,-31,9,.17],['wolf',23,-34,9,.17],['wolf',30,16,8,.15],
  ['rein',5,-18,8,.12],['rein',11,-22,8,.12],['rein',16,-15,7,.11],['rein',-3,-27,8,.12],['rein',18,9,7,.10],['rein',9,20,8,.12],['rein',-8,19,6,.11],
  ['bear',14,-14,6,.10],['bear',-4,20,5,.09],['beaver',-15.5,-6,1.6,.2],['beaver',-14.8,4,1.5,.17],['beaver',-16,-12,1.5,.19],['deer',8,-14,5,.10],['deer',13,-19,6,.09],['deer',17,8,5,.10],['deer',-4,17,5,.09],
  ['mam',5,-17,5,.08],['mam',14,-22,6,.075],['mam',24,4,6,.07],['mam',-3,27,6,.075],['musk',-5,-17,4,.07],['musk',15,16,4,.07],['musk',19,13,4,.06],
- ['seal',-7,-11,6,.16],['seal',9,-15,7,.14],['seal',12,8,7,.15],['seal',-10,11,6,.13]].map(([k,x,z,r,v],i)=>{
+ ['seal',-7,-11,6,.16],['seal',9,-15,7,.14],['seal',12,8,7,.15],['seal',-10,11,6,.13],...EXTRA].map(([k,x,z,r,v],i)=>{
   const m=make[k]();m.visible=false;m.scale.setScalar(k==='mam'&&i%3===0?.72:.93+rnd()*.12);const s=m.scale.x;m.traverse(o=>{if(o.isMesh&&o.material===hide)o.renderOrder=3});scene.add(m);return {k,m,x,z,r,v,s,f:i*1.7,yaw:i,step:i,px:x,pz:z,on:0}});
 function animals(s,time,dt){
+  seen=null;seenBest=9;at3.set(0,0,-1).transformDirection(cam.matrixWorld);soar(s,time);
   for(const a of HERD){const p=s[a.k];if(p<.02){a.m.visible=false;a.on=0;continue}
     a.clk=(a.clk??time)+dt*mix(.12,1,ss(4,11,Math.hypot(a.px-G.uEye.value.x,a.pz-G.uEye.value.z))); // calm down when you come close
     const w=a.clk*a.v+a.f,q=w+Math.sin(w*2)*.5,out=(1-ss(0,1,p))*38,len=Math.hypot(a.x,a.z);
     const near=camOn?.72:1,ex=G.uEye.value.x,ez=G.uEye.value.z;let x=(a.x+Math.sin(q)*a.r+a.x/len*out)*near,z=(a.z+Math.sin(q*1.31+a.f)*a.r*.8+a.z/len*out)*near;
-    {const room=a.k==='mam'?3.2:1.7,gx=x-ex,gz=z-ez,g=Math.hypot(gx,gz)||1;if(g<room){x=ex+gx/g*room;z=ez+gz/g*room}} // step aside rather than walk through you
+    {const room=ROOM[a.k]||1.7,gx=x-ex,gz=z-ez,g=Math.hypot(gx,gz)||1;if(g<room){x=ex+gx/g*room;z=ez+gz/g*room}} // step aside rather than walk through you
     if(!a.on){a.px=x;a.pz=z;a.on=1}
     const dx=x-a.px,dz=z-a.pz,sp=Math.hypot(dx,dz)/Math.max(dt,.001);a.px=x;a.pz=z;
     if(sp>.03){let d=Math.atan2(dx,dz)-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));a.yaw+=d*Math.min(1,dt*3)}
-    const u=a.m.userData;a.m.visible=true;a.m.scale.setScalar(a.s*ss(0,.15,p));a.m.rotation.y=a.yaw;
+    const u=a.m.userData;a.m.visible=true;if(p>.3)see(a.k,x,(camOn?u.swim?1.8:0:u.swim?water.position.y:H(x,z))+(u.L||.1)*1.25,z);a.m.scale.setScalar(a.s*ss(0,.15,p));a.m.rotation.y=a.yaw;
+    if(u.snake){a.m.position.set(x,camOn?0:H(x,z)+.01,z);a.m.children.forEach((c,i)=>{c.position.set(Math.sin(a.clk*4-i*.62)*.045*Math.min(1,.3+i*.12),i?0:.012,-i*.036)});continue}
+    if(u.swim===2){a.m.position.set(x,camOn?1.1+Math.sin(time*.5+a.f)*.3:water.position.y-1.0+Math.sin(time*1.1+a.f)*.08,z);u.legs.forEach((l,i)=>l.rotation.x=Math.sin(time*3+i*1.57)*.6);u.hd.rotation.x=-.12+Math.sin(time*.8+a.f)*.06;continue}
     if(u.swim){a.m.position.set(x,camOn?1.5+(a.f%1.6)+Math.sin(time*.6+a.f)*.45:water.position.y+Math.sin(time*1.1+a.f)*.13-.02,z);a.m.rotation.x=Math.sin(time*1.1+a.f+1)*.1;continue}
     a.m.position.set(x,camOn?0:H(x,z),z);a.step+=Math.min(sp,5)*dt/u.L*1.9;const amp=clamp(sp*.6,0,.5);
     u.legs.forEach((l,i)=>l.rotation.x=Math.sin(a.step+(i===0||i===3?0:Math.PI)+(i>1?.5:0))*amp);
@@ -534,8 +609,8 @@ let head;
 function curve(){const svg=$('line').firstElementChild,w=svg.clientWidth,X=t=>t/END*w,Y=t=>6+(3-t)/21*32;let d='';for(let i=0;i<=320;i+=1)d+=`${i?'L':'M'}${X(i).toFixed(1)} ${Y(stateAt(i).t).toFixed(1)}`;
   const lab=[[29,'600,000'],[110,'430,000'],[178,'125,000'],[230,'21,000'],[292,'Today']];
   svg.innerHTML=`<defs><linearGradient id="gr" x1="0" y1="6" x2="0" y2="38" gradientUnits="userSpaceOnUse"><stop offset=".1" stop-color="#ffb54a"/><stop offset=".6" stop-color="#a9dcec"/></linearGradient></defs><path d="${d}L${w} 40L0 40Z" fill="url(#gr)" opacity=".28"/><path d="${d}" fill="none" stroke="url(#gr)" stroke-width="2.5" stroke-linejoin="round"/>`+lab.map(([t,s])=>`<text x="${X(t)}" y="55" fill="#f6f8f4" font-size="13" text-anchor="middle">${s}</text>`).join('')+`<g id="head"><line y1="0" y2="42" stroke="#fff" stroke-width="2"/><circle r="6" fill="#fff"/></g>`;head=svg.querySelector('#head');head.Y=Y;head.X=X}
-let lastCap='';
-function readout(s){const y=s.y,n=y>2e4?Math.round(y/1e3)*1e3:Math.round(y/100)*100;$('year').textContent=n<100?'Today':n.toLocaleString('en-GB')+' years ago';
+let lastCap='',shown='',seenAt=0;function naming(){const n=performance.now();if(seen)seenAt=n;const k=seen||(n-seenAt<1200?shown:'');if(k===shown)return;shown=k;const w=who;w.textContent='';if(k){const b=document.createElement('b');b.textContent=WHO[k][0];w.append(b,WHO[k][1][0].toUpperCase()+WHO[k][1].slice(1))}}
+function readout(s){naming();const y=s.y,n=y>2e4?Math.round(y/1e3)*1e3:Math.round(y/100)*100;$('year').textContent=n<100?'Today':n.toLocaleString('en-GB')+' years ago';
   const t=Math.round(Math.abs(s.t));$('phase').textContent=phase(s)+(n<100||!t?'':`, roughly ${t}°C ${s.t<0?'colder':'warmer'} than today`);
   $('co2').hidden=!(T>287&&T<301.5);let c='';for(const q of CAPS)if(T>=q[0])c=q[1];if(performance.now()<hintT)c=hint;if(c!==lastCap)$('cap').textContent=lastCap=c;
   $('seek').value=T;if(head){head.setAttribute('transform',`translate(${head.X(T)} 0)`);head.lastChild.setAttribute('cy',head.Y(s.t))}}
@@ -547,7 +622,7 @@ function frame(now,xf){const dt=Math.min(.1,(now-last)/1e3);last=now;const time=
   if(xr){if(xf)xr.frame(xf)}else{look(dt);walk(dt)}const s=hydrate(time,dt,T,snap);snap=false;if(camOn){const q=$('tint').style,wet=s.sea>.02&&s.ice<.5;q.background=wet?'#1f7f93':'#b9e2f2';q.opacity=wet?s.sea*.42:s.snow*.14+s.ice*.4}if(!$('bottom').hidden)readout(s);ambient(s,time);R.render(scene,cam);
   if(dt>.045)slow++;else slow=Math.max(0,slow-1);if(!xr&&slow>40&&R.getPixelRatio()>1){R.setPixelRatio(1);R.setSize(innerWidth,innerHeight,false);slow=0}}
 R.setAnimationLoop(frame);
-window.jarvso={seek,setPlay,turn:(y,p=.02)=>{dragY=y;dragP=p},info:()=>({eye:G.uEye.value.toArray().map(v=>+v.toFixed(2)),steps,xr:xr?.info(),T,playing,voice:voice.currentTime,voiceOK,tris:R.info.render.triangles,calls:R.info.render.calls})};
+window.jarvso={seek,setPlay,turn:(y,p=.02)=>{dragY=y;dragP=p},herd:()=>HERD.filter(a=>a.m.visible).map(a=>a.k),kinds:Object.keys(make),show:k=>{const m=make[k]();return m},THREE_:{scene,cam,R},info:()=>({seen,eye:G.uEye.value.toArray().map(v=>+v.toFixed(2)),steps,xr:xr?.info(),T,playing,voice:voice.currentTime,voiceOK,tris:R.info.render.triangles,calls:R.info.render.calls})};
 }
 </script>
 
