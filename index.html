@@ -63,7 +63,7 @@ label{flex:1;display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:8
 <div id="intro">
   <h1>Järvsö through the ice ages</h1>
   <p>600,000 years in about five minutes. Stand in an open, flat place with your sound up. Ancient animals and plants appear in your real surroundings, so turn around and walk up to them as you listen. Watch where you step.</p>
-  <div class="row"><button id="go">Start in AR</button><button class="quiet" id="simple" hidden>Simple camera mode</button><button class="quiet" id="nocam">Watch without camera</button></div>
+  <div class="row"><button id="go">Start in AR</button><button class="quiet" id="black" hidden>No, it is black</button><button class="quiet" id="simple" hidden>Simple camera mode</button><button class="quiet" id="nocam">Watch without camera</button></div>
   <p id="note" role="status"></p><p id="report"></p>
 </div>
 </div>
@@ -451,20 +451,44 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)se
 $('tallL').hidden=true;
 
 /* ---------- Tracked AR (Android Chrome): real position and real ground ---------- */
-let canTrack=false;navigator.xr?.isSessionSupported?.('immersive-ar').then(v=>{canTrack=v;$('simple').hidden=!v}).catch(()=>{});let switching=false;
+let canTrack=false;navigator.xr?.isSessionSupported?.('immersive-ar').then(v=>{canTrack=v;$('simple').hidden=!v||way>2;if(v&&way>2){$('black').textContent='Try walk-around AR again';$('black').hidden=false}}).catch(()=>{});let switching=false;
 let trackedReport='';
+// Some phones show black where the camera should be, and a page cannot see that happen. So there are three ways to start, and the viewer says which works.
+// 0: the browser shows the camera. 1: this page draws the camera picture itself. 2: no buttons over the view at all. 3: none worked, use the plain camera.
+const store={get(){try{return +localStorage.getItem('jarvso-ar')||0}catch(e){return 0}},set(v){try{localStorage.setItem('jarvso-ar',v)}catch(e){}}};
+let way=clamp(store.get(),0,3);
+const gpu=(()=>{try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)+', Chrome '+(navigator.userAgent.match(/Chrome\/(\d+)/)?.[1]||'?')}catch(e){return '?'}})();
+function cameraPainter(s){ // draws the phone's camera picture behind the animals
+  const g=R.getContext(),bind=new XRWebGLBinding(s,g),sh=(k,c)=>{const o=g.createShader(k);g.shaderSource(o,c);g.compileShader(o);return o},pr=g.createProgram();
+  g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
+  g.attachShader(pr,sh(g.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D t;varying vec2 v;void main(){gl_FragColor=vec4(texture2D(t,v).rgb,1.);}'));
+  g.bindAttribLocation(pr,0,'a');g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))throw new Error('camera drawing failed');
+  const buf=g.createBuffer(),loc=g.getUniformLocation(pr,'t');let n=0;const o={drawn:0,light:-1};
+  o.draw=(pose)=>{const v=pose.views[0],b=s.renderState.baseLayer,tex=v.camera&&bind.getCameraImage(v.camera);R.autoClear=!tex;if(!tex)return;
+    R.resetState();g.bindFramebuffer(g.FRAMEBUFFER,b.framebuffer);const p=b.getViewport(v);g.viewport(p.x,p.y,p.width,p.height);
+    g.disable(g.SCISSOR_TEST);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.disable(g.DEPTH_TEST);g.colorMask(true,true,true,true);g.depthMask(true);g.clearColor(0,0,0,0);g.clearDepth(1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+    g.useProgram(pr);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tex);g.uniform1i(loc,0);
+    g.bindBuffer(g.ARRAY_BUFFER,buf);if(!n)g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.drawArrays(g.TRIANGLES,0,3);
+    if(n++%90===20){ // is the picture itself black? measured on a tiny copy
+      const f=g.createFramebuffer(),r=g.createTexture(),d=new Uint8Array(256);g.bindTexture(g.TEXTURE_2D,r);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,8,8,0,g.RGBA,g.UNSIGNED_BYTE,null);g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,r,0);
+      g.viewport(0,0,8,8);g.bindTexture(g.TEXTURE_2D,tex);g.drawArrays(g.TRIANGLES,0,3);g.readPixels(0,0,8,8,g.RGBA,g.UNSIGNED_BYTE,d);let l=0;d.forEach((x,i)=>{if(i%4<3)l+=x});o.light=Math.round(l/192);g.deleteFramebuffer(f);g.deleteTexture(r)}
+    g.bindTexture(g.TEXTURE_2D,null);o.drawn++;R.resetState();R.state.bindXRFramebuffer(b.framebuffer)};
+  return o}
 async function startTracked(){
+  const used=way;let paint=null;
   document.documentElement.classList.add('ar');let s;
-  try{s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local','dom-overlay'],optionalFeatures:['hit-test'],domOverlay:{root:$('ui')}})}catch(e){document.documentElement.classList.remove('ar');throw e}
+  try{s=await navigator.xr.requestSession('immersive-ar',used===2?{requiredFeatures:['local'],optionalFeatures:['hit-test']}:{requiredFeatures:used===1?['local','dom-overlay','camera-access']:['local','dom-overlay'],optionalFeatures:['hit-test'],domOverlay:{root:$('ui')}})}catch(e){document.documentElement.classList.remove('ar');throw e}
   const began=performance.now();let frames=0,poses=0;
   let hits=null,floor=-1.45,seen=0;const inv=new THREE.Matrix4(),loc=new THREE.Matrix4(),p=V(0,0,0),q=new THREE.Quaternion(),sc=V(1,1,1);
-  s.addEventListener('end',()=>{trackedReport=`Tracking report: ${Math.round((performance.now()-began)/1e3)} s, ${frames} frames, ${poses} tracked, ground seen ${seen} times, view ${s.environmentBlendMode||'?'}${faults.length?', '+faults.join('; '):''}`;
-    document.documentElement.classList.remove('ar');cv.before($('tint'));xr=null;camOn=false;rig.position.set(0,0,0);rig.rotation.y=0;$('walk').hidden=false;$('tallL').hidden=true;
-    setPlay(false);ready=false;$('intro').hidden=false;$('top').hidden=$('bottom').hidden=true;$('go').textContent='Start in AR';$('nocam').hidden=false;note(switching?'':'Was it black? Try Simple camera mode instead.');$('report').textContent=switching?'':trackedReport;$('simple').hidden=false;setTimeout(size,50)});
-  try{R.xr.setReferenceSpaceType('local');await R.xr.setSession(s)}catch(e){document.documentElement.classList.remove('ar');s.end().catch(()=>{});throw e}
+  s.addEventListener('end',()=>{trackedReport=`Tracking report: way ${used+1}, ${paint?`camera drawn ${paint.drawn} times, brightness ${paint.light}, `:""}${gpu}, ${Math.round((performance.now()-began)/1e3)} s, ${frames} frames, ${poses} tracked, ground seen ${seen} times, view ${s.environmentBlendMode||'?'}${faults.length?', '+faults.join('; '):''}`;
+    document.documentElement.classList.remove('ar');cv.before($('tint'));xr=null;camOn=false;R.autoClear=true;rig.position.set(0,0,0);rig.rotation.y=0;$('walk').hidden=false;$('tallL').hidden=true;
+    setPlay(false);ready=false;$('intro').hidden=false;$('top').hidden=$('bottom').hidden=true;$('go').textContent='Start in AR';$('nocam').hidden=false;$('black').hidden=switching;$('black').textContent='It was black';note(switching?'':'If your camera was black, tap It was black and I will try another way.');$('report').textContent=switching?'':trackedReport;$('simple').hidden=false;setTimeout(size,50)});
+  const Layer=window.XRWebGLLayer;try{ // edge smoothing off: some phones cannot blend a smoothed layer with the camera
+    window.XRWebGLLayer=function(a,b,o){return new Layer(a,b,{...o,antialias:false,alpha:true})};R.xr.setReferenceSpaceType('local');await R.xr.setSession(s);if(used===1)paint=cameraPainter(s)}catch(e){document.documentElement.classList.remove('ar');s.end().catch(()=>{});throw e}finally{window.XRWebGLLayer=Layer}
+  if(used===2){const t0=performance.now();s.addEventListener('select',()=>{if(performance.now()-t0>1500)setPlay(!playing)})}
   s.requestReferenceSpace('viewer').then(v=>s.requestHitTestSource?.({space:v})).then(h=>hits=h).catch(()=>{});
   const here=()=>{rig.updateMatrixWorld();loc.multiplyMatrices(inv.copy(rig.matrixWorld).invert(),cam.matrixWorld).decompose(p,q,sc);return p};
-  xr={session:s,frame(f){const space=R.xr.getReferenceSpace();frames++;if(space&&f.getViewerPose(space))poses++;if(hits&&space){for(const h of f.getHitTestResults(hits)){const o=h.getPose(space);if(!o)continue;const m=o.transform.matrix,y=o.transform.position.y;
+  xr={session:s,frame(f){const space=R.xr.getReferenceSpace();frames++;const po=space&&f.getViewerPose(space);if(po){poses++;if(paint)try{paint.draw(po)}catch(e){R.autoClear=true;paint=null;R.resetState();R.state.bindXRFramebuffer(s.renderState.baseLayer.framebuffer);faults.push('camera drawing: '+e.message)}}if(hits&&space){for(const h of f.getHitTestResults(hits)){const o=h.getPose(space);if(!o)continue;const m=o.transform.matrix,y=o.transform.position.y;
         if(m[5]>.9&&here().y-y>.75&&here().y-y<2.6){floor+=(y-floor)*(seen++<12?.35:.06);break}}} // flat, and well below the phone: the ground, not a table
       rig.position.y=-floor+(+$('tall').value-1.6)},
     recentre(){here();const d=V(0,0,-1).applyQuaternion(q),a=Math.atan2(d.x,-d.z);rig.rotation.y=a;const c=Math.cos(a),n=Math.sin(a);rig.position.x=-(p.x*c+p.z*n);rig.position.z=-(-p.x*n+p.z*c)},info:()=>({floor,seen})};
@@ -483,13 +507,20 @@ async function camera(){try{const get=()=>navigator.mediaDevices.getUserMedia({a
   const v=$('cam');v.srcObject=s;v.hidden=false;await v.play().catch(()=>{});camOn=true;$('tallL').hidden=false;size();return true}catch(e){$('report').textContent='Camera could not start: '+e.name;return false}}
 function open(msg){$('intro').hidden=true;$('top').hidden=$('bottom').hidden=false;curve();T=0;snap=true;startAmbient();setPlay(true);if(msg){hint=msg;hintT=performance.now()+6000}}
 let hint='',hintT=0,ready=false,msg='';
+const leave=async()=>{if(xr){switching=true;await xr.session.end().catch(()=>{});await new Promise(r=>setTimeout(r,600));switching=false}ready=false;$('black').hidden=true};
 $('simple').onclick=async()=>{ // plain camera picture, no tracking
-  if(xr){switching=true;await xr.session.end().catch(()=>{});await new Promise(r=>setTimeout(r,700));switching=false}
-  $('report').textContent='';canTrack=false;ready=false;$('simple').hidden=true;$('go').onclick()};
+  await leave();$('report').textContent='';canTrack=false;$('simple').hidden=true;$('go').onclick()};
+$('black').onclick=async()=>{way=way>2?0:way+1;store.set(way);await leave();$('go').onclick()};
 $('go').onclick=async()=>{
-  if(ready)return open(msg);
-  if(canTrack){try{await startTracked();ready=true;msg='';$('go').textContent='Begin the journey';$('nocam').hidden=true;return note('Tracking is on. You should see your camera now. Point your phone at the ground for a moment, then tap to begin. If it is black, tap Simple camera mode.')}catch(e){canTrack=false;$('simple').hidden=true;$('report').textContent='Tracking could not start: '+(e.name||'')+' '+(e.message||e)}}
-  $('go').disabled=true;note('Asking for your camera and motion sensors. Choose Allow.');
+  if(ready){if(xr)store.set(way);$('black').hidden=true;return open(msg)}
+  $('black').hidden=true;
+  while(canTrack&&way<3){try{await startTracked();ready=true;msg='';$('nocam').hidden=true;$('simple').hidden=false;$('report').textContent='';
+      if(way===2)return open('');
+      $('go').textContent='Yes, begin';$('black').textContent='No, it is black';$('black').hidden=false;return note('Can you see your camera behind this? Point your phone at the ground for a moment first.')}
+    catch(e){$('report').textContent=`Way ${way+1} could not start: ${e.name||''} ${e.message||e}`;
+      if(e.name==='SecurityError'){return note('Tap Start in AR once more to try the next way.')}
+      if(e.name==='NotAllowedError'&&way!==1)break;way++}} // refused, or this way is not offered here
+  $('simple').hidden=true;  $('go').disabled=true;note('Asking for your camera and motion sensors. Choose Allow.');
   if(perms&&['camera','motion'].some(k=>pstate[k]==='prompt')){pstate={...pstate,...await perms.request(['camera','motion'])}}
   const m=await motion(),c=await camera(),t=await m();
   msg=!t&&!c?'Drag to look around.':!t?'Motion sensors are off here. Drag to look around.':!c?'The camera is off here, so you see the painted sky.':'';
