@@ -20,10 +20,10 @@ body{color:var(--ink);font:16px/1.45 "Familjen Grotesk",system-ui,sans-serif;-we
 #bottom{bottom:0;padding-top:56px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(#0c1f2600,#0c1f26d9 38%)}
 #bottom>*{max-width:760px;margin-inline:auto}
 #cap{font-size:18px;line-height:1.4;font-weight:500;min-height:4.2em;display:flex;align-items:flex-end;margin-block:0 10px;text-shadow:0 1px 6px #0c1f26}
-#line{position:relative;height:58px}
-#line svg{width:100%;height:58px;display:block;overflow:visible}
-#line input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-#line:focus-within{outline:2px solid var(--warm);outline-offset:4px;border-radius:4px}
+#line{position:relative;height:62px}
+#line svg{width:100%;height:62px;display:block;overflow:visible}
+#seek{display:block;width:100%;height:34px;margin:0;accent-color:var(--ink);cursor:pointer}
+#temp{margin:2px 0 0;font-size:15px;color:var(--ice)}
 .row{display:flex;gap:12px;align-items:center;margin-top:8px}
 button{font:inherit;font-weight:600;color:var(--deep);background:var(--ink);border:0;border-radius:24px;min-height:48px;padding:0 22px;cursor:pointer}
 button.quiet{background:#ffffff24;color:var(--ink);padding:0 16px}
@@ -35,6 +35,7 @@ label{flex:1;display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:8
 #intro>*{max-width:620px;margin-inline:auto}
 #intro h1{font-size:clamp(38px,11vw,52px);line-height:1.02;font-weight:600;margin-block:0 12px;text-wrap:balance}
 #intro p{margin-block:0 18px;max-width:620px}
+#source{font-size:14px;line-height:1.4}
 #intro .row{flex-wrap:wrap;margin-top:0}
 #go{background:var(--warm);font-size:18px;min-height:54px;padding:0 28px}
 #ui,#ui::backdrop{background:transparent}
@@ -49,18 +50,18 @@ label{flex:1;display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:8
 
 <div id="ui">
 <div id="top" hidden>
-  <p id="year">Today</p><p id="phase"></p><p id="next"></p><p id="who"></p>
+  <p id="year">Today</p><p id="phase"></p><p id="temp"></p><p id="next"></p><p id="who"></p>
 </div>
 <div id="bottom" hidden>
   <p id="cap" aria-live="off"></p>
-  <div id="line"><svg aria-hidden="true"></svg><input id="seek" type="range" min="0" max="477" step="0.1" value="0" aria-label="Place in the story"></div>
+  <div id="line"><svg role="img" aria-label="Antarctic temperature over the last 800,000 years, from the EPICA ice core"></svg></div><input id="seek" type="range" min="0" max="477" step="0.1" value="0" aria-label="Place in the story">
   <div class="row"><button id="play">Explore</button>
     <label id="tallL"><span>Ground: higher</span><input id="tall" type="range" min="0.6" max="2.6" step="0.02" value="1.6" aria-label="Move the animals and plants up or down to meet your real ground"><span>lower</span></label>
     <button class="quiet" id="walk">Walk</button><button class="quiet" id="face">Recentre</button></div>
 </div>
 <div id="intro">
   <h1>The human history of Järvsö</h1>
-  <p>An eight minute walk with sound. Early humans, their fires and the animals they lived among appear in your real surroundings as the story reaches them. Look when you are curious, or just walk and listen. Tap Explore to stop time and meet each group up close. Watch where you step.</p>
+  <p>An eight minute walk with sound. Early humans, their fires and the animals they lived among appear in your real surroundings as the story reaches them. Look when you are curious, or just walk and listen. Tap Explore to stop time and meet each group up close. Watch where you step.</p><p id="source">Temperatures are measured from the EPICA Dome C ice core in Antarctica (Jouzel and others, 2007). Sweden’s own swings were different in size. Scenes marked Imagined are not based on finds.</p>
   <div class="row"><button id="go">Start in AR</button><button class="quiet" id="black" hidden>No, it is black</button><button class="quiet" id="simple" hidden>Simple camera mode</button><button class="quiet" id="nocam">Watch without camera</button></div>
   <p id="note" role="status"></p><p id="report"></p>
 </div>
@@ -175,29 +176,36 @@ const END=477;
 const ZERO={t:0,ice:0,top:0,sea:0,snow:0,green:1,spruce:0,pine:0,birch:0,leaf:0,grass:1,elk:0,wolf:0,rein:0,bear:0,beaver:0,mam:0,musk:0,deer:0,seal:0,bird:0,camp:0,farm:0,lion:0,saber:0,lynx:0,hyena:0,fox:0,rhino:0,merck:0,eleph:0,giant:0,bison:0,horse:0,boar:0,polar:0,crane:0,caper:0,ptarm:0,owl:0,turtle:0,adder:0,eagle:0,goose:0,redfox:0,hare:0,wolverine:0,roe:0,aurochs:0,oak:0,dusk:0,erectus:0,antec:0,heidel:0,neand:0,sap:0,fire:0,cave:0,cavebear:0};
 const KEYS=Object.keys(ZERO), B=(o,p)=>({...ZERO,...p,...o});
 const W=B({spruce:1,pine:1,birch:.9,leaf:.6,elk:1,wolf:1,bird:1}), NOW=B({farm:1,leaf:.7,bear:1,lynx:1,caper:1,crane:1,adder:1,eagle:1,redfox:1,hare:1,roe:1,beaver:1},W);
+// Measured: EPICA Dome C, Antarctica (Jouzel et al. 2007, EDC3 ages), averaged per 1,000 years, 0 to 800,000 years ago, °C against the last 1,000 years
+const EPICA=[-0.1,0,-0.1,-0.1,0,-0.2,-0.6,-0.9,-1.2,-0.4,-0.3,-0.8,-4,-4.2,-3.7,-5.5,-7.3,-9,-9.4,-9.4,-9.4,-9.3,-9.4,-9.2,-9.6,-9.8,-9.7,-8.9,-8.9,-8.6,-8.9,-9,-8.7,-8.4,-8.4,-8,-8.2,-6.8,-6.7,-8.1,-8.3,-8.1,-7.9,-7.5,-8.1,-6.3,-5.8,-6.8,-7.5,-7.5,-7,-6.7,-6.2,-5.8,-6.7,-7.2,-6.9,-6.1,-5.5,-6.1,-6.9,-7.5,-8.5,-8.4,-8.7,-9,-9.1,-8.8,-8.7,-8.2,-6.3,-6.6,-7.7,-6.3,-5.1,-6.7,-6.7,-6.4,-5.8,-5.3,-4.9,-4.5,-3.6,-3.2,-4.1,-4.7,-5.6,-6.6,-6,-5.4,-5.6,-5.7,-5.2,-4.8,-4.4,-4.8,-4.7,-4.6,-4.6,-4.9,-4.4,-4.3,-5.1,-6.4,-5.4,-4.9,-4.2,-5.5,-6.8,-5.9,-5.2,-5.1,-4.6,-3.7,-2.6,-2,-1.3,-0.4,0.2,0.7,1.3,1.7,1.9,2,2.1,1.4,1.7,2.9,3.9,3.3,1.6,-0.6,-2.7,-4.2,-5.8,-7.5,-8.3,-8.1,-8.6,-8.9,-8.8,-8.6,-8.5,-8.6,-8.2,-8.6,-7.9,-8.3,-7.9,-7.6,-7.3,-7.6,-7.6,-8.2,-8.7,-8.7,-9.3,-8.8,-8.2,-7.1,-7.8,-7.7,-6.8,-7.9,-8.8,-8.5,-8.3,-7.3,-6.8,-7.1,-8.2,-7.2,-7,-8.1,-7.9,-8.3,-8.1,-6.3,-6.6,-8.3,-8.4,-8.7,-8.7,-8.8,-8.7,-8.1,-7.2,-5.1,-5.8,-6.6,-7.3,-6.6,-5.6,-6.6,-6.2,-5,-4.4,-3.2,-2.5,-2.2,-2.3,-2.5,-4,-4.6,-4,-3.3,-3,-2.8,-2.3,-1.9,-1.6,-1.9,-2.2,-2.1,-2.1,-1.8,-3.2,-4.3,-5.3,-5.6,-6.5,-7.5,-8.1,-8.5,-8.1,-7,-5.7,-7.1,-8.2,-6.4,-7.2,-6.8,-5.9,-5.3,-4.6,-3.5,-2.6,-2.5,-2.2,-1.9,-0.9,1.1,2.1,0.6,-2.2,-4,-6.3,-6.3,-6,-6.9,-7.7,-7.8,-8.1,-8,-7.7,-8.1,-7.4,-7.3,-6.8,-7.6,-7.8,-7.7,-7.5,-6.5,-7,-7.5,-7.9,-8.6,-8.5,-8.8,-8.9,-9.2,-9.2,-9.1,-8.9,-8.5,-8.6,-8.3,-8.4,-8,-6.5,-7.2,-6.5,-5.9,-5.8,-5.7,-5.2,-5.1,-4.9,-4.8,-4.3,-5.6,-6.3,-7.3,-7.4,-7,-6,-7.5,-7.2,-6.4,-5.7,-7.1,-6.3,-5.4,-5.2,-4.6,-5.7,-6.9,-5.9,-5.7,-5.5,-5.3,-4.5,-3.7,-3.2,-2.9,-2.4,-3.5,-4.6,-4.3,-3.5,-2.5,-1.6,-0.9,-0.2,0.4,0.5,0.7,1,0.5,0.6,0.3,2.5,3.3,2.6,0.2,-2.2,-3.3,-5,-6.4,-7.7,-9.2,-9.3,-8.8,-8.8,-8.5,-8.5,-8,-8,-7.4,-7.7,-7.8,-7.8,-7.6,-8.5,-8.9,-8.6,-8.9,-8.6,-8.4,-8.1,-7.9,-7.6,-7,-7.9,-7.4,-7.6,-7.2,-7.9,-7.2,-6.8,-6.4,-5.5,-6.2,-7.5,-7.5,-6.9,-6.5,-6.4,-5.7,-5,-4.4,-5,-5.7,-5.4,-4.6,-3.5,-4.9,-5.7,-6.3,-5.3,-4.8,-4,-3,-2.3,-1.4,-0.9,-0.2,-0.2,0.4,1.1,1.5,1.9,2.2,2,2.3,2.4,2.5,2,1.9,1.6,1.2,0.4,0.5,0.2,0.3,0.4,0.5,-0.1,-0.3,-0.5,-1.3,-1.6,-2.3,-0.5,-1.3,-2.4,-3.9,-5.5,-6.7,-7.8,-8.2,-8.3,-8.4,-8.2,-8.3,-9.3,-9.4,-8.8,-9.2,-9.1,-8.5,-8.4,-7.5,-7.6,-7.6,-7.5,-6.2,-7.1,-7.3,-7.8,-6.7,-7.5,-6.8,-6.9,-7.4,-8.6,-8.7,-8.8,-8.5,-8.3,-7.8,-7.4,-7.6,-8.3,-8.5,-8.2,-8.3,-7.6,-6.9,-5.7,-4.4,-5.1,-6.6,-6.9,-5.4,-4.4,-4.3,-5.6,-5.4,-4.9,-4.7,-4.2,-3.8,-3.4,-3.4,-3,-2.6,-2.1,-2.3,-2.6,-3.2,-3.4,-3.6,-3.8,-3.7,-3.8,-3.8,-3.8,-4,-4.3,-4.6,-4.3,-4.3,-4.2,-5.2,-4.8,-4.6,-5.6,-5.8,-5.7,-5.8,-5.6,-5.3,-4.9,-4.3,-4.3,-3.7,-3.5,-3.4,-3.4,-3.6,-4.3,-4.5,-4.5,-4.6,-4.7,-4.7,-4.3,-5,-6.4,-7.2,-7.6,-7.5,-6.9,-7,-6.8,-6.6,-7.6,-7.5,-7.6,-7.4,-7.2,-7.4,-7.9,-8.1,-7.9,-7,-7.2,-6.5,-5.5,-6.4,-6.6,-5.6,-4.4,-3.2,-4.4,-5.2,-6.2,-6.3,-5.3,-4.5,-3.7,-3.1,-2.3,-2,-1.8,-1.6,-1.6,-1.4,-1.5,-1.5,-1.6,-1.6,-1.4,-1.3,-1.9,-2,-1.3,-1.1,-2.4,-3.9,-5.6,-7,-5.8,-5.8,-6.5,-6.4,-4.9,-3.8,-4.2,-5.8,-5.3,-4.9,-4.1,-4.9,-6.3,-6.6,-5.5,-5.4,-5.1,-4.2,-4.3,-4.2,-3.7,-3.5,-3.1,-2.4,-1.9,-1.2,-1.4,-1.4,-1.2,-1.2,-1.3,-1.1,-1.7,-2.3,-2,-2.4,-2,-2.6,-2.5,-2.7,-2.7,-2.2,-3.8,-5.5,-7.2,-8.4,-8.7,-8.8,-8.8,-8.2,-8.9,-8.9,-8.9,-8.4,-8.7,-8.8,-8.8,-8.9,-8.2,-7.7,-7.7,-7.7,-7.7,-7.8,-7.5,-7.1,-7.5,-7.3,-7.7,-7.9,-7.6,-6.9,-6.7,-7.4,-7.5,-8.2,-8.6,-8.3,-8,-7.8,-8.4,-9,-9,-9,-8.9,-7.8,-7.3,-7.9,-8.1,-7.7,-7.3,-6.2,-6.3,-7.1,-5.2,-5.6,-6.9,-6.5,-5.4,-5.4,-5,-4.6,-4.2,-3.6,-3.4,-3.4,-2.9,-2.7,-2.3,-1.7,-2,-1.9,-1.9,-1.8,-2,-2.5,-2.5,-2,-2.4,-2.5,-3.1,-3.3,-3.7,-3.6,-3.5,-4,-4,-4,-4.2,-3.9,-4.1,-5.2,-5.4,-6.2,-6.5,-6.9,-7.5,-8.8,-8.3,-7.1,-5.5,-5.1,-6.1,-6,-5.8,-5.7,-5.3,-5.1,-4.2,-3.9,-4.1,-3.9,-4.2,-4.6,-5.5,-6.7,-8.2,-8.2,-8.5,-8.9,-8.7,-8.5,-8.6,-8.6,-8.6,-8.4,-8.5,-8.5,-8.4,-8.1,-7.7,-7.2,-5.9,-5.2,-5.9,-6.8,-7.3,-7,-5.8,-4.9,-4.8,-5.3,-6.3,-6,-5.3,-4.2,-3.8,-4.1,-4.5,-4,-3.5,-3,-2.7,-2.7,-2.3,-2.1,-2.3,-2.3,-1.9,-1.7,-1.4,-1,-0.8,-1.1,-2.4,-2.8,-4,-5,-5.6,-6.2,-7.3,-8.2,-8.5,-8.7,-8.5,-8.9,-8.9];
+const epica=y=>{if(y>8e5)return null;const k=Math.max(0,y/1e3),i=Math.min(799,Math.floor(k));return mix(EPICA[i],EPICA[i+1],k-i)};
 const TU=B({t:-8,snow:.3,green:.12,birch:.05,grass:.6,rein:1,fox:1,ptarm:1,owl:1,goose:1,wolf:1,wolverine:1,hare:1,musk:1,bison:1,horse:1}), COLD=B({t:-13,snow:.95,green:0,grass:.1});
 const ICE=B({t:-18,snow:1,green:0,grass:0,ice:1}), MELT=B({t:-4,snow:.15,green:.15,grass:.25,sea:.05});
 const SAPS=B({t:0,birch:1,pine:.85,leaf:.25,sap:1,fire:1,camp:1,elk:1,rein:1,bear:1,wolf:1,beaver:1,crane:1,eagle:1,hare:1,redfox:1,bird:1});
 const SAV=B({t:2,green:.45,grass:1,erectus:1,bird:.4});
 const EUR=B({t:1,green:.9,birch:.7,pine:.6,leaf:.6,oak:.35,fire:1,bird:.7,deer:1,horse:1});
-const HAP=B({t:0,green:.9,birch:.6,pine:.9,spruce:.4,leaf:.3,antec:1,horse:1,deer:1,hyena:1,beaver:1,bird:.6}), SCH=B({t:1,green:.9,birch:.9,pine:.8,leaf:.6,heidel:1,horse:1,eleph:1,saber:1,merck:1,bird:.6});
-const BAND=B({t:-2,snow:.12,green:.6,grass:1,birch:.45,leaf:.2,heidel:1,fire:1,rein:1,horse:1});
-// The warm valley 400,000 years ago, by day and at dusk
-const HOL=B({t:2,spruce:.55,pine:.2,birch:.5,leaf:1,oak:1,eleph:1,merck:1,aurochs:1,horse:1,deer:1,giant:1,beaver:1,boar:1,roe:1,crane:1,turtle:1,adder:1,redfox:1,eagle:1,lynx:1,lion:1,wolf:1,heidel:1,bird:1});
+// Happisburgh: conifer forest at the edge of the boreal zone. Schöningen: open steppe with pine and birch.
+const HAP=B({t:0,green:.85,birch:.45,pine:1,spruce:.6,leaf:.15,antec:1,horse:1,deer:1,hyena:1,beaver:1,bird:.6}), SCH=B({t:0,green:.7,birch:.65,pine:.6,leaf:.1,heidel:1,horse:1,eleph:1,saber:1,merck:1,bird:.6});
+const WASTE=B({t:-6,snow:.6,green:.08,grass:.45}), BAND=B({t:0,green:.85,birch:.8,pine:.65,spruce:.45,leaf:.2,heidel:1,fire:1,horse:1,deer:1,elk:1});
+// The warm valley, by day and at dusk. Few oaks: pollen from past warm periods has oak forest in southern Sweden, not this far north.
+const HOL=B({t:2,spruce:.75,pine:.4,birch:.8,leaf:1,oak:.38,eleph:1,merck:1,aurochs:1,horse:1,deer:1,giant:1,elk:1,beaver:1,boar:1,roe:1,crane:1,adder:1,redfox:1,eagle:1,lynx:1,lion:1,wolf:1,heidel:1,bird:1});
 const DUSK=B({fire:1,dusk:.55,hyena:1,cavebear:1,saber:1,bird:.2},HOL), NIGHT4=B({dusk:.9,bird:0},DUSK);
-const CAVE=B({t:0,green:.55,grass:.6,leaf:.3,oak:.3,cave:1,antec:1,dusk:.45,deer:1,horse:1}), CAVEW=B({t:-6,snow:.8,green:.2,dusk:.3},CAVE);
-const HARD=B({t:-6,snow:.65,green:.2,grass:.5,birch:.25,pine:.3,heidel:1,rein:1,wolf:1,horse:1,dusk:.2}), GHOST=B({farm:0,heidel:1,fire:1,lion:1,dusk:.4},NOW);
+// Gran Dolina: slightly warmer and wetter than there today, with oak and juniper
+const CAVE=B({t:1,green:.9,grass:.8,leaf:.55,oak:.5,cave:1,antec:1,dusk:.4,deer:1,horse:1}), CAVEW=B({snow:.45,green:.4,leaf:.2,dusk:.35},CAVE);
+const HARD=B({t:-5,snow:.55,green:.2,grass:.5,birch:.3,pine:.25,heidel:1,rein:1,wolf:1,horse:1,dusk:.2}), GHOST=B({farm:0,heidel:1,fire:1,lion:1,dusk:.4},NOW);
+const WARM=4.07e5; // the warmest point of that interglacial in the ice core
 const KF=[[0,0,NOW],[20.5,0,NOW],[25.5,9500,SAPS],[50.6,9500,SAPS],[54.5,1.9e6,SAV],[81.3,1.8e6,SAV],[83.3,1.6e6,B({fire:1},SAV)],[85.6,1.2e6,B({fire:1},SAV)],
-[88.4,9e5,B({antec:1},EUR)],[90.2,6e5,B({antec:1,heidel:1},EUR)],[92.2,2e5,B({antec:1,heidel:1,neand:1},EUR)],[98.5,2e5,B({antec:1,heidel:1,neand:1},EUR)],
-[102,9e5,HAP],[116,9e5,HAP],[118.5,3e5,SCH],[127.8,3e5,SCH],[130.6,3e5,B({grass:.35,snow:.8},COLD)],[139.8,3e5,B({grass:.35,snow:.8},COLD)],
-[142.3,3e5,BAND],[145.2,3e5,BAND],[147,3e5,COLD],[148.2,4.8e5,B({t:-3},COLD)],[151,4.75e5,W],[153.5,4.7e5,W],[159,4.6e5,TU],[168,4.5e5,TU],[172,4.4e5,COLD],[174.8,4.35e5,ICE],
-[195.4,4.3e5,ICE],[198.2,4.3e5,BAND],[201.6,4.3e5,BAND],[204.2,4.3e5,ICE],[207,4.2e5,ICE],[209.2,4.1e5,MELT],[213,4e5,HOL],
-[278.5,4e5,HOL],[283,4e5,DUSK],[296,4e5,DUSK],[299.5,4e5,NIGHT4],[329,4e5,NIGHT4],[333,4e5,DUSK],[355,4e5,DUSK],[358.5,4e5,NIGHT4],[362,4e5,NIGHT4],[366,4e5,B({dusk:.15},DUSK)],[376,4e5,B({dusk:.15},DUSK)],[383.8,4e5,DUSK],
-[387.6,8.2e5,CAVE],[418.5,8.2e5,CAVE],[422.5,8.2e5,CAVEW],[432.5,8.2e5,CAVEW],[436,4.1e5,HARD],[443.2,4e5,HARD],[446.5,0,NOW],[450.2,0,NOW],[453.6,4e5,GHOST],[465.6,4e5,GHOST],
-[469.4,3.9e5,COLD],[471.2,3.9e5,ICE],[473,3.8e5,ICE],[476.5,0,NOW],[480,0,NOW]];
+[88.4,9e5,B({antec:1},EUR)],[90.2,6.1e5,B({antec:1,heidel:1},EUR)],[92.2,2.1e5,B({antec:1,heidel:1,neand:1},EUR)],[98.5,2.1e5,B({antec:1,heidel:1,neand:1},EUR)],
+[102,9e5,HAP],[116,9e5,HAP],[118.5,3e5,SCH],[127.8,3e5,SCH],[130.6,3e5,WASTE],[139.8,3e5,WASTE],
+[142.3,3.3e5,BAND],[145.2,3.3e5,BAND],[147,2.7e5,ICE],[148.4,2.7e5,COLD],[149.4,4.92e5,B({t:-2,snow:.25,green:.5,grass:.6,birch:.4,pine:.3,spruce:.3})],[151,4.9e5,W],[153.5,4.86e5,W],[159,4.7e5,TU],[168,4.66e5,TU],[172,4.6e5,COLD],[174.8,4.55e5,ICE],
+[195.4,4.4e5,ICE],[198.2,4.9e5,BAND],[201.6,4.9e5,BAND],[204.2,4.4e5,ICE],[207,4.3e5,ICE],[209.2,4.26e5,MELT],[213,WARM,HOL],
+[216.6,WARM,HOL],[217.8,1.28e5,HOL],[221.6,1.28e5,HOL],[222.8,WARM,HOL],
+[278.5,WARM,HOL],[283,WARM,DUSK],[296,WARM,DUSK],[299.5,WARM,NIGHT4],[329,WARM,NIGHT4],[333,WARM,DUSK],[355,WARM,DUSK],[358.5,WARM,NIGHT4],[362,WARM,NIGHT4],[366,WARM,B({dusk:.15},DUSK)],[376,WARM,B({dusk:.15},DUSK)],[383.8,WARM,DUSK],
+[387.6,8.2e5,CAVE],[418.5,8.2e5,CAVE],[422.5,8.2e5,CAVEW],[432.5,8.2e5,CAVEW],[436,3.9e5,HARD],[443.2,3.9e5,HARD],[446.5,0,NOW],[450.2,0,NOW],[453.6,WARM,GHOST],[465.6,WARM,GHOST],
+[469.4,3.6e5,COLD],[471.2,3.55e5,ICE],[473,3.45e5,ICE],[476.5,0,NOW],[480,0,NOW]];
 // Scenes that are not Järvsö, or that need their own words
-const PLACES=[[22,25.5,'Who came first?'],[25.5,51,'Järvsö, just after the ice'],[51.8,85.6,'Africa, open savanna'],[85.6,98.5,'Later waves into Europe'],[98.5,116.6,'Happisburgh, eastern England'],[116.6,128,'Schöningen, Germany'],[128,140,'Järvsö: nothing found'],[140,147,'Järvsö: was somebody here?'],
-[196.3,203,'If someone was here'],[209.5,217,'Järvsö, a warm spell between ice ages'],[217,222.3,'It happened again 130,000 years ago'],[222.3,280,'Järvsö, warmer than today'],[280,385,'Järvsö, among the predators'],[385,394.5,'A cave shelter'],[394.5,419.5,'Gran Dolina, Spain'],[419.5,433,'A brutal winter'],[433,443.5,'The wild north'],[451,466,'Järvsö, as it might have been']];
+const PLACES=[[22,25.5,'Who came first?'],[25.5,51,'Järvsö, just after the ice'],[51.8,85.6,'Africa, open savanna'],[85.6,98.5,'Later waves into Europe'],[98.5,116.6,'Happisburgh, eastern England'],[116.6,128,'Schöningen, Germany'],[128,140,'Järvsö, the easy guess: an empty wasteland'],[140,146,'Imagined: was somebody here?'],
+[196.3,203,'Imagined: a band here before the ice'],[209.5,217,'Järvsö, a warm spell between ice ages'],[217,222.3,'It happened again, about 130,000 years ago'],[222.3,280,'Järvsö, warmer than today'],[280,385,'Imagined: people among the predators'],[385,394.5,'A cave shelter'],[394.5,419.5,'Gran Dolina, Spain'],[419.5,433,'Imagined: a brutal winter'],[433,443.5,'Imagined: people in the wild north'],[451,466,'Imagined: Järvsö as it might have been']];
 const GROWLS=[297.6,320.6,460.4];
 const SMOOTH=['dusk','snow','sea','top'];
 function stateAt(T){
@@ -804,14 +812,18 @@ $('nocam').onclick=async()=>{$('simple').hidden=true;const m=await motion();open
 
 /* ---------- Climate line and readouts ---------- */
 let head;
-function curve(){const svg=$('line').firstElementChild,w=svg.clientWidth,X=t=>t/END*w,Y=t=>6+(3-t)/21*32;let d='';for(let i=0;i<=END;i+=1.5)d+=`${i?'L':'M'}${X(i).toFixed(1)} ${Y(stateAt(i).t).toFixed(1)}`;
-  const lab=[[68,'1.9 million'],[185,'Ice'],[280,'400,000'],[402,'800,000']];
-  svg.innerHTML=`<defs><linearGradient id="gr" x1="0" y1="6" x2="0" y2="38" gradientUnits="userSpaceOnUse"><stop offset=".1" stop-color="#ffb54a"/><stop offset=".6" stop-color="#a9dcec"/></linearGradient></defs><path d="${d}L${w} 40L0 40Z" fill="url(#gr)" opacity=".28"/><path d="${d}" fill="none" stroke="url(#gr)" stroke-width="2.5" stroke-linejoin="round"/>`+lab.map(([t,s])=>`<text x="${X(t)}" y="55" fill="#f6f8f4" font-size="13" text-anchor="middle">${s}</text>`).join('')+`<g id="head"><line y1="0" y2="42" stroke="#fff" stroke-width="2"/><circle r="6" fill="#fff"/></g>`;head=svg.querySelector('#head');head.Y=Y;head.X=X}
+function curve(){ // the measured record, oldest on the left. The dot sits on the date being shown.
+  const svg=$('line').firstElementChild,w=svg.clientWidth,X=y=>(1-Math.min(y,8e5)/8e5)*(w-12)+6,Y=t=>4+(4-t)/14*38;let d='';
+  for(let i=800;i>=0;i--)d+=`${i<800?'L':'M'}${X(i*1e3).toFixed(1)} ${Y(EPICA[i]).toFixed(1)}`;
+  const lab=[[8e5,'800,000','start'],[6e5,'600,000','middle'],[4e5,'400,000','middle'],[2e5,'200,000','middle'],[0,'Today','end']];
+  svg.innerHTML=`<defs><linearGradient id="gr" x1="0" y1="4" x2="0" y2="42" gradientUnits="userSpaceOnUse"><stop offset=".22" stop-color="#ffb54a"/><stop offset=".6" stop-color="#a9dcec"/></linearGradient></defs><path d="${d}L${X(0)} 44L6 44Z" fill="url(#gr)" opacity=".25"/><line x1="6" x2="${w-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="3 4"/><path d="${d}" fill="none" stroke="url(#gr)" stroke-width="1.6" stroke-linejoin="round"/>`+lab.map(([y,s,a])=>`<text x="${a==='start'?0:a==='end'?w:X(y)}" y="59" fill="#f6f8f4" font-size="13" text-anchor="${a}">${s}</text>`).join('')+`<g id="head"><line y1="0" y2="44" stroke="#fff" stroke-width="2"/><circle r="6" fill="#fff"/></g>`;
+  head=svg.querySelector('#head');head.move=(y,t)=>{head.style.opacity=t===null?0:1;head.setAttribute('transform',`translate(${X(y)} 0)`);head.lastChild.setAttribute('cy',Y(t??0))}}
 let lastCap='',shown='',seenAt=0;function naming(){const n=performance.now();if(seen)seenAt=n;const k=seen||(n-seenAt<1200?shown:'');if(k===shown)return;shown=k;const w=who;w.textContent='';if(k){const b=document.createElement('b');b.textContent=WHO[k][0];w.append(b,WHO[k][1][0].toUpperCase()+WHO[k][1].slice(1))}}
 function readout(s){naming();pointer();const y=s.y,n=y>2e4?Math.round(y/1e3)*1e3:Math.round(y/100)*100;$('year').textContent=n<100?'Today':n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' million years ago':n.toLocaleString('en-GB')+' years ago';
-  const t=Math.round(Math.abs(s.t));const pl=PLACES.find(q=>T>=q[0]&&T<q[1]);$('phase').textContent=pl?pl[2]:phase(s)+(n<100||!t?'':`, roughly ${t}°C ${s.t<0?'colder':'warmer'} than today`);
+  const pl=PLACES.find(q=>T>=q[0]&&T<q[1]);$('phase').textContent=pl?pl[2]:phase(s);
+  const e=epica(y),g=n<100?'':e===null?'Older than any ice core we have, so no measured temperature':Math.abs(e)<.5?'Antarctic ice core: about as warm as now':`Antarctic ice core: ${Math.abs(e).toFixed(1)}°C ${e<0?'colder':'warmer'} than now`;if($('temp').textContent!==g)$('temp').textContent=g;
   let c='';for(const q of CAPS)if(T>=q[0])c=q[1];if(performance.now()<hintT)c=hint;if(c!==lastCap)$('cap').textContent=lastCap=c;
-  $('seek').value=T;if(head){head.setAttribute('transform',`translate(${head.X(T)} 0)`);head.lastChild.setAttribute('cy',head.Y(s.t))}}
+  $('seek').value=T;if(head)head.move(y,epica(y))}
 function size(){if(xr)return;const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w>h?(camOn?44:52):(camOn?63:66);cam.updateProjectionMatrix();if(head)curve()}
 addEventListener('resize',size);size();
 let last=performance.now(),slow=0;
@@ -820,7 +832,7 @@ function frame(now,xf){const dt=Math.min(.1,(now-last)/1e3);last=now;const time=
   if(xr){if(xf)xr.frame(xf)}else{look(dt);walk(dt)}const s=hydrate(time,dt,T,snap);snap=false;if(camOn){const q=$('tint').style,wet=s.sea>.02&&s.ice<.5;q.background=s.dusk>.02?'#0b1026':wet?'#1f7f93':'#b9e2f2';q.opacity=s.dusk>.02?s.dusk*.5:wet?s.sea*.42:s.snow*.14+s.ice*.4}if(!$('bottom').hidden)readout(s);ambient(s,time);extraSounds(s);R.render(scene,cam);
   if(dt>.045)slow++;else slow=Math.max(0,slow-1);if(!xr&&slow>40&&R.getPixelRatio()>1){R.setPixelRatio(1);R.setSize(innerWidth,innerHeight,false);slow=0}}
 R.setAnimationLoop(frame);
-window.jarvso={seek,setPlay,turn:(y,p=.02)=>{dragY=y;dragP=p},herd:()=>HERD.filter(a=>a.m.visible).map(a=>a.k),kinds:Object.keys(make),show:k=>{const m=make[k]();return m},THREE_:{scene,cam,R},areas:()=>AREAS.filter(a=>a.on).map(a=>({k:a.kinds[0],x:+a.nx.toFixed(1),z:+a.nz.toFixed(1),here:+a.here.toFixed(2),met:a.met})),info:()=>({seen,awake:awake?.kinds[0],eye:G.uEye.value.toArray().map(v=>+v.toFixed(2)),steps,xr:xr?.info(),T,playing,voice:voice.currentTime,voiceOK,tris:R.info.render.triangles,calls:R.info.render.calls})};
+window.jarvso={epica,KF,stateAt,seek,setPlay,turn:(y,p=.02)=>{dragY=y;dragP=p},herd:()=>HERD.filter(a=>a.m.visible).map(a=>a.k),kinds:Object.keys(make),show:k=>{const m=make[k]();return m},THREE_:{scene,cam,R},areas:()=>AREAS.filter(a=>a.on).map(a=>({k:a.kinds[0],x:+a.nx.toFixed(1),z:+a.nz.toFixed(1),here:+a.here.toFixed(2),met:a.met})),info:()=>({seen,awake:awake?.kinds[0],eye:G.uEye.value.toArray().map(v=>+v.toFixed(2)),steps,xr:xr?.info(),T,playing,voice:voice.currentTime,voiceOK,tris:R.info.render.triangles,calls:R.info.render.calls})};
 }
 </script>
 
