@@ -38,12 +38,17 @@ label{flex:1;display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:8
 #intro p{margin-block:0 18px;max-width:620px}
 #intro .row{flex-wrap:wrap;margin-top:0}
 #go{background:var(--warm);font-size:18px;min-height:54px;padding:0 28px}
+#ui,#ui::backdrop{background:transparent}
+:root.ar,:root.ar body{color-scheme:light!important;background:transparent!important}
+.ar #cam,.ar #gl{visibility:hidden}
+#report{font-size:13px;margin-block:6px 0!important;overflow-wrap:anywhere}#report:empty{display:none}
 #note{font-size:14px;margin-block:14px 0!important;min-height:1.4em}
 </style>
 </head><body>
 <video id="cam" playsinline muted autoplay hidden></video><div id="tint"></div>
 <canvas id="gl" aria-label="A 3D view of the Järvsö valley that changes as the story plays"></canvas>
 
+<div id="ui">
 <div id="top" hidden>
   <p id="year">Today</p><p id="phase"></p>
   <div id="co2" hidden>Ice ages: 180 to 300 parts per million of CO₂<div style="width:69%"></div>Today: above 420<div class="now" style="width:97%"></div></div>
@@ -58,9 +63,15 @@ label{flex:1;display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:8
 <div id="intro">
   <h1>Järvsö through the ice ages</h1>
   <p>600,000 years in about five minutes. Stand in an open, flat place with your sound up. Ancient animals and plants appear in your real surroundings, so turn around and walk up to them as you listen. Watch where you step.</p>
-  <div class="row"><button id="go">Start in AR</button><button class="quiet" id="nocam">Watch without camera</button></div>
-  <p id="note" role="status"></p>
+  <div class="row"><button id="go">Start in AR</button><button class="quiet" id="simple" hidden>Simple camera mode</button><button class="quiet" id="nocam">Watch without camera</button></div>
+  <p id="note" role="status"></p><p id="report"></p>
 </div>
+</div>
+<script>
+// Anything that goes wrong is written on the start screen, so it can be read off a phone
+window.faults=[];addEventListener("error",e=>{const m=e.message||("could not load "+(e.target?.src||""));if(faults.length<4&&!faults.includes(m)){faults.push(m);document.getElementById("report").textContent="Problem: "+faults.join("; ")}},true);
+addEventListener("unhandledrejection",e=>faults.length<4&&faults.push(String(e.reason?.message||e.reason)));
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -129,7 +140,9 @@ function stateAt(T){
 const phase=s=>camOn&&s.sea>.4?'Deep under the ancient Baltic':s.top>.5?'Standing on the ice sheet':s.ice>.55?'Buried under the ice':s.sea>.4?'An arm of the ancient Baltic':s.ice>.15?'The ice is moving':s.farm>.5&&s.y<400?'Järvsö':s.mam>.4?'Mammoth steppe':s.snow>.6?'Deep cold':s.green<.8&&s.t<=-3&&s.spruce+s.pine>.25?'The forest is dying back':s.green<.35?'Tundra':(s.spruce+s.pine+s.birch)<1.2?'Forest edge':s.t>1.5?'Warmer than today':'Boreal forest';
 
 /* ---------- Scene ---------- */
-const cv=$('gl'), R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'high-performance'});
+const cv=$('gl'), GLO={alpha:true,antialias:true,depth:true,stencil:false,premultipliedAlpha:true,powerPreference:'high-performance',xrCompatible:true},
+  R=new THREE.WebGLRenderer({canvas:cv,context:cv.getContext('webgl2',GLO)||cv.getContext('webgl',GLO)||undefined,alpha:true,antialias:true});
+cv.addEventListener('webglcontextlost',()=>faults.push('graphics were reset'));
 R.setClearColor(0,0);
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(66,1,.1,1400);
 const rig=new THREE.Group();rig.add(cam);scene.add(rig);R.xr.enabled=true;
@@ -438,20 +451,24 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)se
 $('tallL').hidden=true;
 
 /* ---------- Tracked AR (Android Chrome): real position and real ground ---------- */
-let canTrack=false;navigator.xr?.isSessionSupported?.('immersive-ar').then(v=>canTrack=v).catch(()=>{});
+let canTrack=false;navigator.xr?.isSessionSupported?.('immersive-ar').then(v=>{canTrack=v;$('simple').hidden=!v}).catch(()=>{});let switching=false;
+let trackedReport='';
 async function startTracked(){
-  const s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local','dom-overlay'],optionalFeatures:['hit-test'],domOverlay:{root:document.body}});
+  document.documentElement.classList.add('ar');let s;
+  try{s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local','dom-overlay'],optionalFeatures:['hit-test'],domOverlay:{root:$('ui')}})}catch(e){document.documentElement.classList.remove('ar');throw e}
+  const began=performance.now();let frames=0,poses=0;
   let hits=null,floor=-1.45,seen=0;const inv=new THREE.Matrix4(),loc=new THREE.Matrix4(),p=V(0,0,0),q=new THREE.Quaternion(),sc=V(1,1,1);
-  s.addEventListener('end',()=>{xr=null;camOn=false;rig.position.set(0,0,0);rig.rotation.y=0;cv.style.visibility='';document.documentElement.style.background=document.body.style.background='';$('walk').hidden=false;$('tallL').hidden=true;
-    setPlay(false);ready=false;$('intro').hidden=false;$('top').hidden=$('bottom').hidden=true;$('go').textContent='Start in AR';$('nocam').hidden=false;note('');setTimeout(size,50)});
-  try{R.xr.setReferenceSpaceType('local');await R.xr.setSession(s)}catch(e){s.end().catch(()=>{});throw e}
+  s.addEventListener('end',()=>{trackedReport=`Tracking report: ${Math.round((performance.now()-began)/1e3)} s, ${frames} frames, ${poses} tracked, ground seen ${seen} times, view ${s.environmentBlendMode||'?'}${faults.length?', '+faults.join('; '):''}`;
+    document.documentElement.classList.remove('ar');cv.before($('tint'));xr=null;camOn=false;rig.position.set(0,0,0);rig.rotation.y=0;$('walk').hidden=false;$('tallL').hidden=true;
+    setPlay(false);ready=false;$('intro').hidden=false;$('top').hidden=$('bottom').hidden=true;$('go').textContent='Start in AR';$('nocam').hidden=false;note(switching?'':'Was it black? Try Simple camera mode instead.');$('report').textContent=switching?'':trackedReport;$('simple').hidden=false;setTimeout(size,50)});
+  try{R.xr.setReferenceSpaceType('local');await R.xr.setSession(s)}catch(e){document.documentElement.classList.remove('ar');s.end().catch(()=>{});throw e}
   s.requestReferenceSpace('viewer').then(v=>s.requestHitTestSource?.({space:v})).then(h=>hits=h).catch(()=>{});
   const here=()=>{rig.updateMatrixWorld();loc.multiplyMatrices(inv.copy(rig.matrixWorld).invert(),cam.matrixWorld).decompose(p,q,sc);return p};
-  xr={session:s,frame(f){const space=R.xr.getReferenceSpace();if(hits&&space){for(const h of f.getHitTestResults(hits)){const o=h.getPose(space);if(!o)continue;const m=o.transform.matrix,y=o.transform.position.y;
+  xr={session:s,frame(f){const space=R.xr.getReferenceSpace();frames++;if(space&&f.getViewerPose(space))poses++;if(hits&&space){for(const h of f.getHitTestResults(hits)){const o=h.getPose(space);if(!o)continue;const m=o.transform.matrix,y=o.transform.position.y;
         if(m[5]>.9&&here().y-y>.75&&here().y-y<2.6){floor+=(y-floor)*(seen++<12?.35:.06);break}}} // flat, and well below the phone: the ground, not a table
       rig.position.y=-floor+(+$('tall').value-1.6)},
     recentre(){here();const d=V(0,0,-1).applyQuaternion(q),a=Math.atan2(d.x,-d.z);rig.rotation.y=a;const c=Math.cos(a),n=Math.sin(a);rig.position.x=-(p.x*c+p.z*n);rig.position.z=-(-p.x*n+p.z*c)},info:()=>({floor,seen})};
-  camOn=true;cv.style.visibility='hidden';document.documentElement.style.background=document.body.style.background='transparent';$('walk').hidden=true;$('tallL').hidden=false;
+  camOn=true;$('ui').prepend($('tint'));$('walk').hidden=true;$('tallL').hidden=false;
 }
 
 /* ---------- Start ---------- */
@@ -461,12 +478,17 @@ const note=t=>$('note').textContent=t;
 async function motion(){ // must be reached straight from the tap: iOS insists
   const D=window.DeviceOrientationEvent;let ask=null;if(D?.requestPermission)ask=D.requestPermission().catch(()=>'denied');window.DeviceMotionEvent?.requestPermission?.().catch(()=>{});
   return async()=>{if(ask)await ask;addEventListener('deviceorientation',onTilt);addEventListener('devicemotion',onShake);await new Promise(r=>setTimeout(r,1000));return !!sensor}}
-async function camera(){try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});const v=$('cam');v.srcObject=s;v.hidden=false;await v.play().catch(()=>{});camOn=true;$('tallL').hidden=false;size();return true}catch(e){return false}}
+async function camera(){try{const get=()=>navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});
+  const s=await get().catch(e=>e.name==='NotAllowedError'?Promise.reject(e):new Promise(r=>setTimeout(r,1200)).then(get));
+  const v=$('cam');v.srcObject=s;v.hidden=false;await v.play().catch(()=>{});camOn=true;$('tallL').hidden=false;size();return true}catch(e){$('report').textContent='Camera could not start: '+e.name;return false}}
 function open(msg){$('intro').hidden=true;$('top').hidden=$('bottom').hidden=false;curve();T=0;snap=true;startAmbient();setPlay(true);if(msg){hint=msg;hintT=performance.now()+6000}}
 let hint='',hintT=0,ready=false,msg='';
+$('simple').onclick=async()=>{ // plain camera picture, no tracking
+  if(xr){switching=true;await xr.session.end().catch(()=>{});await new Promise(r=>setTimeout(r,700));switching=false}
+  $('report').textContent='';canTrack=false;ready=false;$('simple').hidden=true;$('go').onclick()};
 $('go').onclick=async()=>{
   if(ready)return open(msg);
-  if(canTrack){try{await startTracked();ready=true;msg='';$('go').textContent='Begin the journey';$('nocam').hidden=true;return note('Tracking is on. Point your phone at the ground for a moment, then tap to begin.')}catch(e){canTrack=false}}
+  if(canTrack){try{await startTracked();ready=true;msg='';$('go').textContent='Begin the journey';$('nocam').hidden=true;return note('Tracking is on. You should see your camera now. Point your phone at the ground for a moment, then tap to begin. If it is black, tap Simple camera mode.')}catch(e){canTrack=false;$('simple').hidden=true;$('report').textContent='Tracking could not start: '+(e.name||'')+' '+(e.message||e)}}
   $('go').disabled=true;note('Asking for your camera and motion sensors. Choose Allow.');
   if(perms&&['camera','motion'].some(k=>pstate[k]==='prompt')){pstate={...pstate,...await perms.request(['camera','motion'])}}
   const m=await motion(),c=await camera(),t=await m();
@@ -474,7 +496,7 @@ $('go').onclick=async()=>{
   ready=true;$('go').disabled=false;$('go').textContent='Begin the journey';$('nocam').hidden=true;
   note(c&&t?'Ready. Hold your phone upright and tap to begin. Walk the way your phone points, or hold the Walk button.':(msg+' For full AR, open this link in Safari or Chrome on your phone and allow camera and motion.'));
 };
-$('nocam').onclick=async()=>{const m=await motion();open('Drag to look around.');if(await m()){hint='Turn around to look.';hintT=performance.now()+4000}};
+$('nocam').onclick=async()=>{$('simple').hidden=true;const m=await motion();open('Drag to look around.');if(await m()){hint='Turn around to look.';hintT=performance.now()+4000}};
 
 /* ---------- Climate line and readouts ---------- */
 let head;
