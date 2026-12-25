@@ -53,11 +53,11 @@ label{flex:1;display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:8
   <div id="line"><svg aria-hidden="true"></svg><input id="seek" type="range" min="0" max="320" step="0.1" value="0" aria-label="Place in the story"></div>
   <div class="row"><button id="play">Pause</button>
     <label id="tallL"><span>Ground: higher</span><input id="tall" type="range" min="0.6" max="2.6" step="0.02" value="1.6" aria-label="Move the animals and plants up or down to meet your real ground"><span>lower</span></label>
-    <button class="quiet" id="face">Recentre</button></div>
+    <button class="quiet" id="walk">Walk</button><button class="quiet" id="face">Recentre</button></div>
 </div>
 <div id="intro">
   <h1>Järvsö through the ice ages</h1>
-  <p>600,000 years in about five minutes. Stand in an open, flat place with your sound up. Ancient animals and plants appear in your real surroundings, so turn around as you listen.</p>
+  <p>600,000 years in about five minutes. Stand in an open, flat place with your sound up. Ancient animals and plants appear in your real surroundings, so turn around and walk up to them as you listen. Watch where you step.</p>
   <div class="row"><button id="go">Start in AR</button><button class="quiet" id="nocam">Watch without camera</button></div>
   <p id="note" role="status"></p>
 </div>
@@ -132,6 +132,8 @@ const phase=s=>camOn&&s.sea>.4?'Deep under the ancient Baltic':s.top>.5?'Standin
 const cv=$('gl'), R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'high-performance'});
 R.setClearColor(0,0);
 const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(66,1,.1,1400);
+const rig=new THREE.Group();rig.add(cam);scene.add(rig);R.xr.enabled=true;
+let xr=null,wx=0,wz=0; // xr: tracked AR session (Android). wx, wz: where footsteps or the Walk button have taken you
 scene.fog=new THREE.FogExp2(0xffffff,.002);
 const SUN=new THREE.Vector3(.6,.55,.4).normalize(), sun=new THREE.DirectionalLight(0xffffff,.85), hemi=new THREE.HemisphereLight(0xffffff,0x887766,.85);
 sun.position.copy(SUN);scene.add(sun,hemi);
@@ -330,8 +332,10 @@ const HERD=[['elk',9,-17,5,.10],['elk',21,-9,6,.08],['elk',-6,24,6,.09],['wolf',
   const m=make[k]();m.visible=false;m.scale.setScalar(k==='mam'&&i%3===0?.72:.93+rnd()*.12);const s=m.scale.x;m.traverse(o=>{if(o.isMesh&&o.material===hide)o.renderOrder=3});scene.add(m);return {k,m,x,z,r,v,s,f:i*1.7,yaw:i,step:i,px:x,pz:z,on:0}});
 function animals(s,time,dt){
   for(const a of HERD){const p=s[a.k];if(p<.02){a.m.visible=false;a.on=0;continue}
-    const w=time*a.v+a.f,q=w+Math.sin(w*2)*.5,out=(1-ss(0,1,p))*38,len=Math.hypot(a.x,a.z);
-    const near=camOn?.72:1,x=(a.x+Math.sin(q)*a.r+a.x/len*out)*near,z=(a.z+Math.sin(q*1.31+a.f)*a.r*.8+a.z/len*out)*near;
+    a.clk=(a.clk??time)+dt*mix(.12,1,ss(4,11,Math.hypot(a.px-G.uEye.value.x,a.pz-G.uEye.value.z))); // calm down when you come close
+    const w=a.clk*a.v+a.f,q=w+Math.sin(w*2)*.5,out=(1-ss(0,1,p))*38,len=Math.hypot(a.x,a.z);
+    const near=camOn?.72:1,ex=G.uEye.value.x,ez=G.uEye.value.z;let x=(a.x+Math.sin(q)*a.r+a.x/len*out)*near,z=(a.z+Math.sin(q*1.31+a.f)*a.r*.8+a.z/len*out)*near;
+    {const room=a.k==='mam'?3.2:1.7,gx=x-ex,gz=z-ez,g=Math.hypot(gx,gz)||1;if(g<room){x=ex+gx/g*room;z=ez+gz/g*room}} // step aside rather than walk through you
     if(!a.on){a.px=x;a.pz=z;a.on=1}
     const dx=x-a.px,dz=z-a.pz,sp=Math.hypot(dx,dz)/Math.max(dt,.001);a.px=x;a.pz=z;
     if(sp>.03){let d=Math.atan2(dx,dz)-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));a.yaw+=d*Math.min(1,dt*3)}
@@ -379,13 +383,14 @@ const hydrate=(time,dt,T,snap)=>{
   sun.color.copy(GN[2]);hemi.color.copy(GN[3]).multiplyScalar(1.5);
   G.uTime.value=time;G.uSnow.value=s.snow;G.uGreen.value=s.green;G.uForest.value=clamp((s.spruce+s.pine+s.birch*.5)/2.3);G.uFarm.value=s.farm;G.uIce.value=s.ice;G.uSea.value=s.sea;G.uTop.value=s.top;G.uGrass.value=s.grass;
   water.position.y=-.35+s.sea*36;
-  const eye=Math.max(H(0,0)+1.7,water.position.y+1.9+Math.sin(time*.8)*.06*s.sea);cam.position.set(0,mix(eye,202.2,ss(0,.6,s.top)),0);G.uEye.value.copy(cam.position);
+  const eye=Math.max(H(wx,wz)+1.7,water.position.y+1.9+Math.sin(time*.8)*.06*s.sea);if(!xr)cam.position.set(wx,mix(eye,202.2,ss(0,.6,s.top)),wz);G.uEye.value.copy(cam.position);
   domeA.value=ss(.5,.62,s.ice)*(1-ss(.45,1,s.top));dome.visible=domeA.value>.003;{const see=domeA.value<.999&&s.top<.5;for(const m of plants)m.visible=see}glacier.visible=s.ice>.004&&domeA.value<.999&&s.top<.5;cap.visible=s.top>.4;
   bergs.visible=s.sea>.2;bergs.position.y=water.position.y;bergs.children.forEach((b,i)=>{const k=ss(.3,1,s.sea)*(i<5+s.ice*30?1:.0001);b.scale.set(b.userData.s[0]*k,b.userData.s[1]*k,b.userData.s[2]*k);b.rotation.y=i+time*.02;b.position.y=Math.sin(time*.6+i)*.1});
   farm.visible=s.farm>.02;farm.scale.y=Math.max(.02,ss(0,1,s.farm));camp.visible=s.camp>.05;camp.userData.f.scale.set(1,.8+.3*Math.sin(time*11)+.15*Math.sin(time*23),1);
   snowN.value=dome.visible&&domeA.value>.9?0:clamp((s.snow-.3)*1.2)*(1-s.top*.5);snowV.value=1+s.snow*2;
+  ground.visible=water.visible=sky.visible=snowPts.visible=true;
   if(camOn){ // AR: only animals and plants are drawn; ground, sky and buildings are the real ones
-    cam.position.set(0,+$('tall').value,0);G.uEye.value.copy(cam.position);G.uFogD.value=scene.fog.density=.0008;
+    if(!xr)cam.position.set(wx,+$('tall').value,wz);if(xr)G.uEye.value.setFromMatrixPosition(cam.matrixWorld);else G.uEye.value.copy(cam.position);G.uFogD.value=scene.fog.density=.0008;
     for(const o of [ground,water,sky,glacier,dome,cap,bergs,farm,camp,snowPts,...farPlants])o.visible=false}
   if(camOn)G.uGrass.value*=1-ss(0,.4,s.sea);G.uFlat.value=camOn?1:0;for(const o of shadows)o.visible=camOn;
   animals(s,time,dt);birds(s.bird,time);return s;
@@ -419,29 +424,55 @@ function setPlay(on){if(on&&T>=END-.1)T=0;playing=on;$('play').textContent=on?'P
   else{voice.pause();wake?.release?.().catch(()=>{});wake=null}}
 let snap=true;function seek(t){T=clamp(+t,0,END);snap=true;if(voiceOK)try{voice.currentTime=T}catch(e){}}
 $('play').onclick=()=>setPlay(!playing);$('seek').oninput=e=>seek(e.target.value);
-$('face').onclick=()=>{yaw0=null;dragY=0;dragP=.02};
+$('face').onclick=()=>{yaw0=null;dragY=0;dragP=.02;wx=wz=tx=tz=0;if(xr)xr.recentre()};
+/* ---------- Walking without tracking: feel footsteps, or hold the Walk button ---------- */
+let tx=0,tz=0,hold=false,avg=0,prevA=0,lastStep=0,run=0,steps=0;const fwd=V(0,0,0);
+function stride(m){fwd.set(0,0,-1).applyQuaternion(cam.quaternion);const l=Math.hypot(fwd.x,fwd.z);if(l<.2)return;tx+=fwd.x/l*m;tz+=fwd.z/l*m;const r=Math.hypot(tx,tz);if(r>45){tx*=45/r;tz*=45/r}}
+function onShake(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null||xr)return;const m=Math.hypot(g.x,g.y,g.z);if(!avg)avg=m;avg+=(m-avg)*.06;const a=m-avg,t=performance.now();
+  if(a>1.05&&prevA<=1.05&&t-lastStep>290){run=t-lastStep<1150?run+1:1;lastStep=t;if(run===2)stride(1.3);else if(run>2)stride(.65);if(run>1)steps++}prevA=a} // two in a row, so a bump is not a step
+{const w=$('walk');w.onpointerdown=e=>{hold=true;w.setPointerCapture(e.pointerId)};w.onpointerup=w.onpointercancel=w.onlostpointercapture=()=>hold=false;w.oncontextmenu=e=>e.preventDefault();
+ w.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){hold=true;e.preventDefault()}};w.onkeyup=w.onblur=()=>hold=false}
+function walk(dt){if(xr)return;if(hold)stride(1.5*dt);const k=Math.min(1,dt*4);wx+=(tx-wx)*k;wz+=(tz-wz)*k}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)setPlay(false)});
 
 $('tallL').hidden=true;
+
+/* ---------- Tracked AR (Android Chrome): real position and real ground ---------- */
+let canTrack=false;navigator.xr?.isSessionSupported?.('immersive-ar').then(v=>canTrack=v).catch(()=>{});
+async function startTracked(){
+  const s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['local','dom-overlay'],optionalFeatures:['hit-test'],domOverlay:{root:document.body}});
+  let hits=null,floor=-1.45,seen=0;const inv=new THREE.Matrix4(),loc=new THREE.Matrix4(),p=V(0,0,0),q=new THREE.Quaternion(),sc=V(1,1,1);
+  s.addEventListener('end',()=>{xr=null;camOn=false;rig.position.set(0,0,0);rig.rotation.y=0;cv.style.visibility='';document.documentElement.style.background=document.body.style.background='';$('walk').hidden=false;$('tallL').hidden=true;
+    setPlay(false);ready=false;$('intro').hidden=false;$('top').hidden=$('bottom').hidden=true;$('go').textContent='Start in AR';$('nocam').hidden=false;note('');setTimeout(size,50)});
+  try{R.xr.setReferenceSpaceType('local');await R.xr.setSession(s)}catch(e){s.end().catch(()=>{});throw e}
+  s.requestReferenceSpace('viewer').then(v=>s.requestHitTestSource?.({space:v})).then(h=>hits=h).catch(()=>{});
+  const here=()=>{rig.updateMatrixWorld();loc.multiplyMatrices(inv.copy(rig.matrixWorld).invert(),cam.matrixWorld).decompose(p,q,sc);return p};
+  xr={session:s,frame(f){const space=R.xr.getReferenceSpace();if(hits&&space){for(const h of f.getHitTestResults(hits)){const o=h.getPose(space);if(!o)continue;const m=o.transform.matrix,y=o.transform.position.y;
+        if(m[5]>.9&&here().y-y>.75&&here().y-y<2.6){floor+=(y-floor)*(seen++<12?.35:.06);break}}} // flat, and well below the phone: the ground, not a table
+      rig.position.y=-floor+(+$('tall').value-1.6)},
+    recentre(){here();const d=V(0,0,-1).applyQuaternion(q),a=Math.atan2(d.x,-d.z);rig.rotation.y=a;const c=Math.cos(a),n=Math.sin(a);rig.position.x=-(p.x*c+p.z*n);rig.position.z=-(-p.x*n+p.z*c)},info:()=>({floor,seen})};
+  camOn=true;cv.style.visibility='hidden';document.documentElement.style.background=document.body.style.background='transparent';$('walk').hidden=true;$('tallL').hidden=false;
+}
 
 /* ---------- Start ---------- */
 let perms=null,pstate={};
 (async()=>{try{perms=await window.claude?.use?.('permissions');if(perms)pstate=await perms.state()}catch(e){}})();
 const note=t=>$('note').textContent=t;
 async function motion(){ // must be reached straight from the tap: iOS insists
-  const D=window.DeviceOrientationEvent;let ask=null;if(D?.requestPermission)ask=D.requestPermission().catch(()=>'denied');
-  return async()=>{if(ask)await ask;addEventListener('deviceorientation',onTilt);await new Promise(r=>setTimeout(r,1000));return !!sensor}}
+  const D=window.DeviceOrientationEvent;let ask=null;if(D?.requestPermission)ask=D.requestPermission().catch(()=>'denied');window.DeviceMotionEvent?.requestPermission?.().catch(()=>{});
+  return async()=>{if(ask)await ask;addEventListener('deviceorientation',onTilt);addEventListener('devicemotion',onShake);await new Promise(r=>setTimeout(r,1000));return !!sensor}}
 async function camera(){try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});const v=$('cam');v.srcObject=s;v.hidden=false;await v.play().catch(()=>{});camOn=true;$('tallL').hidden=false;size();return true}catch(e){return false}}
 function open(msg){$('intro').hidden=true;$('top').hidden=$('bottom').hidden=false;curve();T=0;snap=true;startAmbient();setPlay(true);if(msg){hint=msg;hintT=performance.now()+6000}}
 let hint='',hintT=0,ready=false,msg='';
 $('go').onclick=async()=>{
   if(ready)return open(msg);
+  if(canTrack){try{await startTracked();ready=true;msg='';$('go').textContent='Begin the journey';$('nocam').hidden=true;return note('Tracking is on. Point your phone at the ground for a moment, then tap to begin.')}catch(e){canTrack=false}}
   $('go').disabled=true;note('Asking for your camera and motion sensors. Choose Allow.');
   if(perms&&['camera','motion'].some(k=>pstate[k]==='prompt')){pstate={...pstate,...await perms.request(['camera','motion'])}}
   const m=await motion(),c=await camera(),t=await m();
   msg=!t&&!c?'Drag to look around.':!t?'Motion sensors are off here. Drag to look around.':!c?'The camera is off here, so you see the painted sky.':'';
   ready=true;$('go').disabled=false;$('go').textContent='Begin the journey';$('nocam').hidden=true;
-  note(c&&t?'Ready. Hold your phone upright and tap to begin.':(msg+' For full AR, open this link in Safari or Chrome on your phone and allow camera and motion.'));
+  note(c&&t?'Ready. Hold your phone upright and tap to begin. Walk the way your phone points, or hold the Walk button.':(msg+' For full AR, open this link in Safari or Chrome on your phone and allow camera and motion.'));
 };
 $('nocam').onclick=async()=>{const m=await motion();open('Drag to look around.');if(await m()){hint='Turn around to look.';hintT=performance.now()+4000}};
 
@@ -455,15 +486,15 @@ function readout(s){const y=s.y,n=y>2e4?Math.round(y/1e3)*1e3:Math.round(y/100)*
   const t=Math.round(Math.abs(s.t));$('phase').textContent=phase(s)+(n<100||!t?'':`, roughly ${t}°C ${s.t<0?'colder':'warmer'} than today`);
   $('co2').hidden=!(T>287&&T<301.5);let c='';for(const q of CAPS)if(T>=q[0])c=q[1];if(performance.now()<hintT)c=hint;if(c!==lastCap)$('cap').textContent=lastCap=c;
   $('seek').value=T;if(head){head.setAttribute('transform',`translate(${head.X(T)} 0)`);head.lastChild.setAttribute('cy',head.Y(s.t))}}
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w>h?(camOn?44:52):(camOn?63:66);cam.updateProjectionMatrix();if(head)curve()}
+function size(){if(xr)return;const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w>h?(camOn?44:52):(camOn?63:66);cam.updateProjectionMatrix();if(head)curve()}
 addEventListener('resize',size);size();
 let last=performance.now(),slow=0;
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1e3);last=now;const time=now/1e3;
+function frame(now,xf){const dt=Math.min(.1,(now-last)/1e3);last=now;const time=now/1e3;
   if(playing){T+=dt;if(voiceOK&&!voice.paused&&voice.readyState>2){const e=voice.currentTime-T;T+=Math.abs(e)>.5?e:e*.1}else if(voiceOK&&voice.readyState<3)T-=dt;if(T>=END){T=END;setPlay(false)}}
-  look(dt);const s=hydrate(time,dt,T,snap);snap=false;if(camOn){const q=$('tint').style,wet=s.sea>.02&&s.ice<.5;q.background=wet?'#1f7f93':'#b9e2f2';q.opacity=wet?s.sea*.42:s.snow*.14+s.ice*.4}if(!$('bottom').hidden)readout(s);ambient(s,time);R.render(scene,cam);
-  if(dt>.045)slow++;else slow=Math.max(0,slow-1);if(slow>40&&R.getPixelRatio()>1){R.setPixelRatio(1);R.setSize(innerWidth,innerHeight,false);slow=0}}
-requestAnimationFrame(frame);
-window.jarvso={seek,setPlay,turn:(y,p=.02)=>{dragY=y;dragP=p},info:()=>({T,playing,voice:voice.currentTime,voiceOK,tris:R.info.render.triangles,calls:R.info.render.calls})};
+  if(xr){if(xf)xr.frame(xf)}else{look(dt);walk(dt)}const s=hydrate(time,dt,T,snap);snap=false;if(camOn){const q=$('tint').style,wet=s.sea>.02&&s.ice<.5;q.background=wet?'#1f7f93':'#b9e2f2';q.opacity=wet?s.sea*.42:s.snow*.14+s.ice*.4}if(!$('bottom').hidden)readout(s);ambient(s,time);R.render(scene,cam);
+  if(dt>.045)slow++;else slow=Math.max(0,slow-1);if(!xr&&slow>40&&R.getPixelRatio()>1){R.setPixelRatio(1);R.setSize(innerWidth,innerHeight,false);slow=0}}
+R.setAnimationLoop(frame);
+window.jarvso={seek,setPlay,turn:(y,p=.02)=>{dragY=y;dragP=p},info:()=>({eye:G.uEye.value.toArray().map(v=>+v.toFixed(2)),steps,xr:xr?.info(),T,playing,voice:voice.currentTime,voiceOK,tris:R.info.render.triangles,calls:R.info.render.calls})};
 }
 </script>
 
