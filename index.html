@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style>
-<title>Järvsö ice ages</title>
-<meta name="claude:search" content="A narrated augmented reality journey for phones. Animals and trees appear in the viewer's real surroundings through the camera and change through 600,000 years of ice ages in Järvsö, Sweden: forests die and regrow, and mammoths, reindeer, elk and seals come and go. Without a camera it shows a full 3D valley. Five minutes of narration with captions and a climate timeline to scrub.">
+<title>Early humans in Järvsö</title>
+<meta name="claude:search" content="A narrated augmented reality walk for phones about the first people of Järvsö, Sweden, and the early humans who may have come before the ice: Homo erectus, Homo heidelbergensis, straight-tusked elephants, cave lions, a campfire and a cave appear in the viewer's real surroundings. Eight minutes with captions and a timeline.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&display=swap">
 <style>
@@ -17,9 +17,6 @@ body{color:var(--ink);font:16px/1.45 "Familjen Grotesk",system-ui,sans-serif;-we
 #phase{margin:4px 0 0;font-size:16px;font-weight:500}
 #next{margin:8px 0 0;font-size:15px;line-height:1.35;max-width:340px;min-height:2.7em;text-shadow:0 1px 6px #0c1f26}
 #who{margin:6px 0 0;font-size:15px;line-height:1.35;max-width:340px;min-height:2.7em;text-shadow:0 1px 6px #0c1f26}#who b{color:var(--warm);font-weight:600;font-size:17px;display:block}
-#co2{margin-top:12px;max-width:320px;font-size:14px}
-#co2 div{height:12px;border-radius:6px;margin:3px 0 8px;background:var(--ice)}
-#co2 div.now{background:var(--warm)}
 #bottom{bottom:0;padding-top:56px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(#0c1f2600,#0c1f26d9 38%)}
 #bottom>*{max-width:760px;margin-inline:auto}
 #cap{font-size:18px;line-height:1.4;font-weight:500;min-height:4.2em;display:flex;align-items:flex-end;margin-block:0 10px;text-shadow:0 1px 6px #0c1f26}
@@ -53,18 +50,17 @@ label{flex:1;display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:8
 <div id="ui">
 <div id="top" hidden>
   <p id="year">Today</p><p id="phase"></p><p id="next"></p><p id="who"></p>
-  <div id="co2" hidden>Ice ages: 180 to 300 parts per million of CO₂<div style="width:69%"></div>Today: above 420<div class="now" style="width:97%"></div></div>
 </div>
 <div id="bottom" hidden>
   <p id="cap" aria-live="off"></p>
-  <div id="line"><svg aria-hidden="true"></svg><input id="seek" type="range" min="0" max="320" step="0.1" value="0" aria-label="Place in the story"></div>
+  <div id="line"><svg aria-hidden="true"></svg><input id="seek" type="range" min="0" max="477" step="0.1" value="0" aria-label="Place in the story"></div>
   <div class="row"><button id="play">Explore</button>
     <label id="tallL"><span>Ground: higher</span><input id="tall" type="range" min="0.6" max="2.6" step="0.02" value="1.6" aria-label="Move the animals and plants up or down to meet your real ground"><span>lower</span></label>
     <button class="quiet" id="walk">Walk</button><button class="quiet" id="face">Recentre</button></div>
 </div>
 <div id="intro">
-  <h1>Järvsö through the ice ages</h1>
-  <p>600,000 years in about five minutes. Stand in an open, flat place with your sound up. Ancient animals and plants appear in your real surroundings. Tap Explore to stop time, then walk around: each new area has different animals. Watch where you step.</p>
+  <h1>The human history of Järvsö</h1>
+  <p>An eight minute walk with sound. Early humans, their fires and the animals they lived among appear in your real surroundings as the story reaches them. Look when you are curious, or just walk and listen. Tap Explore to stop time and meet each group up close. Watch where you step.</p>
   <div class="row"><button id="go">Start in AR</button><button class="quiet" id="black" hidden>No, it is black</button><button class="quiet" id="simple" hidden>Simple camera mode</button><button class="quiet" id="nocam">Watch without camera</button></div>
   <p id="note" role="status"></p><p id="report"></p>
 </div>
@@ -80,60 +76,130 @@ addEventListener("unhandledrejection",e=>faults.length<4&&faults.push(String(e.r
 const $=id=>document.getElementById(id), clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), mix=(a,b,t)=>a+(b-a)*t;
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 
-/* ---------- Story: words, and when each line starts in narration.mp4 ---------- */
-const LINES=[
-[1,"Stand still, and look around you. This is Järvsö, in the heart of Hälsingland. The river slides through the valley. Forest covers the hills. It feels as though it has always been this way. It has not."],
-[15.87,"We are going back six hundred thousand years. In that time, great sheets of ice have buried this valley again and again. And every time, life has found its way home. Keep turning as you listen."],
-[29.4,"Six hundred thousand years ago. The air is mild. Spruce, pine and birch crowd the slopes, much as they do today. An elk browses near the water. Somewhere on the ridge, a wolf is listening."],
-[43.83,"But something is shifting. Earth's path around the sun slowly stretches, and its axis tilts and wobbles. Northern summers grow cooler. One year, the last snow on the mountains does not melt. And the next winter falls on top of it."],
-[59.4,"Now, watch the trees. The broad leaves go first. Then the spruces turn brown, drop their needles, and die where they stand. The elk drift south. In their place come reindeer, crossing open tundra."],
-[74.56,"And behind them, the ice. It creeps down from the mountains, and closes over the valley."],
-[82.45,"Then, it lets go. Meltwater roars. Seeds arrive on the wind, and in the bellies of birds. Birch first. Then pine. Then spruce. This is the rhythm of the ice ages. A long, slow freeze, then a quick thaw."],
-[100.37,"Four hundred and thirty thousand years ago. One of the greatest freezes of all. Look up. The ice above you may be two kilometres thick. No trees. No animals. Only the groan of the ice, grinding the rock beneath your feet."],
-[117.78,"And after it, one of the longest warm spells. For more than twenty thousand years, the forest holds the valley. Bears grow fat on berries. Beavers work the streams."],
-[130.08,"Now, time moves faster. Three hundred and fifty thousand years ago. Ice."],
-[137.69,"Three hundred and thirty thousand. Forest again."],
-[142.97,"Two hundred and fifty thousand. The trees die back, and the reindeer return."],
-[149.75,"Two hundred and fifteen thousand. Green."],
-[154.87,"One hundred and forty thousand. Now you stand on top of the ice, and it reaches all the way to the Netherlands. Each ice sheet scrapes away most of what came before. So scientists piece this story together from scraps. Pollen in buried mud. Shells from the sea floor. Bubbles of ancient air, trapped in Antarctic ice."],
-[176.28,"One hundred and twenty five thousand years ago. Summers may be a little hotter than our own. Hazel and alder grow among the birches. Red deer step through the tall grass. And far to the south, in Germany, elephants with long straight tusks walk through the woods."],
-[193.11,"But the cold comes back, in waves. The birds stop singing. One by one the trees fall, and the ice takes the valley again."],
-[203.1,"Then, about fifty thousand years ago, the ice draws back for a while. The valley is open grassland, swept by the wind. And look. Mammoths. Their remains have been found in Jämtland, just north west of here. Woolly giants, sweeping the snow aside with their tusks."],
-[223.76,"It does not last. Twenty one thousand years ago, the ice is near its greatest. It is so heavy that it presses the land itself down, by hundreds of metres."],
-[235.16,"And then, the world warms. Around ten thousand years ago, the ice pulls back past Järvsö. But the land is still pressed low, so the water floods in. This valley is now a long arm of the ancient Baltic. The hills are islands. And seals hunt where the river runs today."],
-[254.52,"Freed from its burden, the land rises. The water drains away. Birch comes, and then pine. Then the elk. And behind the elk, people."],
-[266.49,"Later, spruce spreads into the deep, dark forest we know. Farmers clear the valley floor, and build their great wooden farms."],
-[275.5,"And here we are. Today. Beneath your feet, the ground is still rising, by several millimetres every year, still recovering from the ice."],
-[285.79,"But something is different now. Through all those ice ages, carbon dioxide in the air stayed between about one hundred and eighty, and three hundred parts per million. Today, it is above four hundred and twenty. Most of that rise happened within a single lifetime."],
-[302.02,"This valley has been forest, and tundra, and sea, and a world of ice. Life came back every time, because it had time to move. The next chapter is the first one that we are writing. Look around you, once more. This is Järvsö."]];
-const END=320.3;
-// Captions: split each line into pieces of a readable length, timed by letter count
-const CAPS=[];LINES.forEach(([t,s],i)=>{
-  const end=(LINES[i+1]?.[0]??317.6)-1.2, parts=[];let cur='';
-  for(const q of s.match(/[^.]+\.\s*/g)){ if(cur&&(cur+q).length>105){parts.push(cur);cur=''} cur+=q } parts.push(cur);
-  let at=t; for(const p of parts){CAPS.push([at,p.trim()]);at+=(end-t)*p.length/s.length}
-});
+/* ---------- Story: each caption, and when it is spoken in narration.mp3 ---------- */
+const CAPS=[
+[0.6,"Welcome."],
+[1.42,"This is a short tour on the complete human history of Järvsö."],
+[5.66,"On this walk around you, we’ll have images pop up on your screen so you can see the world as it was throughout time."],
+[12.12,"You don’t need to look all the time. If you feel like it and you’re curious, pull your phone out and have a look."],
+[17.98,"Otherwise, just walk, listen, and enjoy the view."],
+[22.04,"So, who were the first people here in this land?"],
+[25.68,"Archaeologists believe the earliest humans to reach Järvsö were Stone Age hunter-gatherers who arrived around 9,000 to 10,000 years ago, shortly after the last Ice Age melted away."],
+[37.1,"They were small, nomadic groups of modern humans moving north along the waterways and coastlines,"],
+[42.93,"camping on sandy ridges by the water and leaving behind quartz tools, scrapers, arrowheads, and the darkened stains of their campfires."],
+[51.76,"But could there be more to the story?"],
+[54.5,"Long before modern humans ever stepped foot in Sweden, another human-related creature had already left Africa and started spreading across the globe."],
+[63.16,"They were called Homo erectus, the very first known human ancestor to leave the African continent,"],
+[69.43,"stepping out into the wider world nearly two million years ago."],
+[73.72,"They were tall, long-legged, and brought two game-changing tools into the wild:"],
+[78.96,"carefully shaped teardrop stone handaxes, and eventually, the ability to control fire."],
+[85.48,"From those early pioneers came later waves:"],
+[88.4,"Homo antecessor, Homo heidelbergensis, and eventually the Neanderthals,"],
+[93.12,"who pushed deeper and deeper into northern Europe whenever the climate warmed enough."],
+[97.86,"And there is hard evidence that they ventured surprisingly far north."],
+[101.82,"At Happisburgh on the coast of Norfolk in England, archaeologists uncovered stone tools and fossilized footprints"],
+[107.89,"belonging to early humans, likely Homo antecessor, dating back roughly 850,000 to 950,000 years ago."],
+[117.05,"Later, Homo heidelbergensis left behind stone handaxes, butchered animal bones,"],
+[122.35,"and the famous 300,000-year-old wooden hunting spears at Schöningen in Germany."],
+[128.26,"Yet nothing has been found in Sweden."],
+[130.58,"It’s easy to assume it was simply a cold, desolate wasteland,"],
+[134.83,"too harsh for early, supposedly “primitive” humanoids hundreds of thousands of years before us."],
+[141.3,"Or… could it be that nature deleted their past?"],
+[145.29,"Scraped the slate completely clean?"],
+[147.75,"Every 60,000 to 100,000 years, the Earth locks back into a deep freeze."],
+[154.78,"You see, Sweden sits right on the Fennoscandian Shield,"],
+[158.31,"the massive, ancient bedrock core of Scandinavia that acts as the literal ground zero for the European Ice Age sheets."],
+[165.72,"Unlike places further south in England or Germany, where glaciers sometimes stopped short and buried campsites under dirt like time capsules,"],
+[174.11,"Sweden sat directly beneath two to three kilometers of solid ice."],
+[179.02,"As that mile-thick sheet slowly grew and dragged outward, it acted like a continent-sized bulldozer."],
+[185.72,"For tens of thousands of years, it ground directly against the bedrock,"],
+[190.04,"ripping up the soil, pulverizing limestone caves, and churning every ancient riverbed into silt and boulders."],
+[197.14,"If an early band of humans ever hunted along a river right here in Järvsö,"],
+[201.38,"the next ice sheet would have crushed their campfires to dust and shoved the remains straight into the Baltic Sea."],
+[207.73,"So what would they have seen if they had made it up here?"],
+[210.71,"The first real window of opportunity would have been the Holsteinian interglacial, roughly 400,000 years ago"],
+[217.15,"(with another major window coming later during the Eemian, about 130,000 years ago)."],
+[222.35,"For a brief stretch of time, before the rising oceans flooded the Baltic and turned Sweden into a cut-off island,"],
+[228.55,"a narrow land bridge to the south would have let them walk straight north."],
+[232.43,"Instead of dark rows of modern pine trees, the valleys around Järvsö were warmer and more humid than they are today,"],
+[238.99,"choked with massive oaks, elms, thick hazel groves, and towering spruce."],
+[244.62,"Giant animals kept the underbrush trampled down,"],
+[247.39,"turning the land into a sunlit mosaic of open meadows, dense woodland, and rivers bursting with salmon and pike."],
+[254.43,"Down by the water, they would have heard the low rumble of straight-tusked elephants tearing down oak branches."],
+[260.49,"Beside them grazed forest rhinos and massive, aggressive aurochs, the wild ancestors of modern cattle."],
+[268.13,"Across the grassy flats moved herds of wild horses, red deer,"],
+[272.19,"and the jaw-dropping giant Irish elk, carrying antlers wider than a small car."],
+[278.81,"It was a paradise of food,"],
+[281.25,"but here’s the brutal truth we often forget when we tell the human story:"],
+[285.79,"these early humans were not dominating this landscape."],
+[289.27,"They weren’t the kings of the food chain. Not even close."],
+[293.03,"They were right in the middle of it, simultaneously hunters and hunted."],
+[298.16,"Lurking in those same river valleys were cave lions much larger than African lions,"],
+[303.11,"packs of massive Ice Age wolves, giant hyenas, and the towering cave bear."],
+[308.91,"And we have fossil proof across Europe that early humans were regularly on the menu."],
+[314.13,"Human bones have been found chewed, crushed, and cracked open by hyenas and big cats."],
+[319.79,"In a dark forest at dusk, a cave lion didn’t care about a stone handaxe."],
+[324.83,"To the top predators, a slow or isolated human was just soft, hairless meat."],
+[330.87,"To survive, humans had to rely on completely different tactics than the monsters around them."],
+[336.58,"A lion or a bear relied on brute strength, ambush, claws, and teeth."],
+[341.98,"Early humans couldn’t win a fair fight."],
+[344.5,"Instead, their survival tactics were numbers, coordination, distance, and fire."],
+[350.65,"They threw seven-foot, front-weighted wooden spears"],
+[353.56,"so they didn’t have to get within goring range of a horse or aurochs."],
+[357.71,"They used fire as an invisible wall in the dark to keep the big cats back."],
+[362.25,"And they scavenged, sometimes waiting in the trees with stones,"],
+[366.16,"rushing in as a loud, coordinated group to drive a predator off a kill,"],
+[370.68,"cracking open the thick leg bones with handaxes for the high-calorie marrow inside before retreating."],
+[376.61,"They fitted into the ecosystem like a hyper-intelligent, tool-using pack of scavengers and ambush hunters,"],
+[383.11,"living on the razor’s edge of starvation and tooth."],
+[387.02,"And when times got truly desperate, the ecosystem forced an even darker reality upon them: cannibalism."],
+[394.68,"Across early human sites in Europe, like Gran Dolina in Spain,"],
+[398.08,"where Homo antecessor bones dating back over 800,000 years were found,"],
+[403.02,"archaeologists have uncovered unmistakable cut marks on human skulls, ribs, and leg bones."],
+[409.39,"These weren’t respectful burials."],
+[411.41,"The bones were butchered, scraped clean, and cracked open for marrow"],
+[415.33,"in the exact same way these humans processed deer and horses."],
+[420,"Whether it was a desperate act to survive a brutal winter,"],
+[423.52,"a way of dealing with a rival band encroaching on their hunting grounds,"],
+[427.36,"or an ancient ritual we can never fully understand, it tells us something profound about who they were."],
+[434.21,"Long before cities, farms, or nations,"],
+[437.57,"being human in the wild north meant fighting to stay alive inside a world that didn’t care whether you lived or died."],
+[444.97,"Standing here today, looking out over the quiet hills of Järvsö, it’s staggering to think about it:"],
+[451.54,"the possibility that our tough, stubborn, forgotten cousins sat around a fragile circle of fire right above this river,"],
+[459.78,"listening to the roar of a lion echoing off the trees,"],
+[463.2,"clinging to life in a booming, dangerous wilderness"],
+[466.33,"that the next wall of ice would eventually wipe from the face of the Earth."]];
+const END=477;
 
 /* ---------- Climate: what the valley holds at each moment ---------- */
-const ZERO={t:0,ice:0,top:0,sea:0,snow:0,green:1,spruce:0,pine:0,birch:0,leaf:0,grass:1,elk:0,wolf:0,rein:0,bear:0,beaver:0,mam:0,musk:0,deer:0,seal:0,bird:0,camp:0,farm:0,lion:0,saber:0,lynx:0,hyena:0,fox:0,rhino:0,merck:0,eleph:0,giant:0,bison:0,horse:0,boar:0,polar:0,crane:0,caper:0,ptarm:0,owl:0,turtle:0,adder:0,eagle:0,goose:0,redfox:0,hare:0,wolverine:0,roe:0,aurochs:0};
+const ZERO={t:0,ice:0,top:0,sea:0,snow:0,green:1,spruce:0,pine:0,birch:0,leaf:0,grass:1,elk:0,wolf:0,rein:0,bear:0,beaver:0,mam:0,musk:0,deer:0,seal:0,bird:0,camp:0,farm:0,lion:0,saber:0,lynx:0,hyena:0,fox:0,rhino:0,merck:0,eleph:0,giant:0,bison:0,horse:0,boar:0,polar:0,crane:0,caper:0,ptarm:0,owl:0,turtle:0,adder:0,eagle:0,goose:0,redfox:0,hare:0,wolverine:0,roe:0,aurochs:0,oak:0,dusk:0,erectus:0,antec:0,heidel:0,neand:0,sap:0,fire:0,cave:0,cavebear:0};
 const KEYS=Object.keys(ZERO), B=(o,p)=>({...ZERO,...p,...o});
 const W=B({spruce:1,pine:1,birch:.9,leaf:.6,elk:1,wolf:1,bird:1}), NOW=B({farm:1,leaf:.7,bear:1,lynx:1,caper:1,crane:1,adder:1,eagle:1,redfox:1,hare:1,roe:1,beaver:1},W);
-const W6=B({saber:1,lion:1,bison:1,caper:1,adder:1,eagle:1,bear:1,hare:1,redfox:1,beaver:1,lynx:1},W), W4=B({t:1,bear:1,beaver:1,wolf:0,eleph:1,merck:1,saber:1,turtle:1,crane:1,eagle:1,lion:1,aurochs:1,boar:1,redfox:1,deer:1,roe:1},W), W3=B({lion:1,aurochs:1,bear:1,deer:1,giant:1,hyena:1,horse:1,eagle:1},W), W2=B({giant:1,merck:1,boar:1,redfox:1,roe:1,deer:1,lynx:1,hare:1,bear:1,caper:1,eagle:1},W);
-const TU=B({t:-8,snow:.3,green:.12,birch:.05,grass:.6,rein:1,fox:1,ptarm:1,owl:1,goose:1,wolf:1,wolverine:1,hare:1,musk:1}), COLD=B({t:-13,snow:.95,green:0,grass:.1});
-const ICE=B({t:-18,snow:1,green:0,grass:0,ice:1}), TOP=B({top:1},ICE);
-const MELT=B({t:-4,snow:.15,green:.15,grass:.25,sea:.05});
-const EEM=B({t:2,spruce:.5,pine:.7,birch:1,leaf:1,deer:1,bird:1,bear:1,wolf:1,eleph:1,merck:1,giant:1,boar:1,redfox:1,roe:1,aurochs:1,lion:1,elk:1,beaver:1,lynx:1,hare:1,hyena:1,turtle:1,adder:1,crane:1,eagle:1});
-const STEP=B({t:-9,snow:.38,green:.3,grass:1,mam:1,musk:1,rhino:1,lion:1,bison:1,horse:1,wolf:1,fox:1,ptarm:1,owl:1,goose:1,rein:1,wolverine:1,hare:1,hyena:1}), FJ=B({t:-2,snow:.08,green:.25,grass:.2,sea:1,seal:1,polar:1,goose:1});
-const KF=[[0,0,NOW],[16,0,NOW],[19,6e4,B({farm:0},NOW)],[27.5,6e5,W6],[44,59e4,W6],[57,56e4,B({t:-3,snow:.12,green:.75,leaf:.35},W6)],
-[63,555e3,B({t:-5,snow:.2,green:.5,leaf:0,birch:.6,elk:.9,wolf:.8,bison:.8,lion:.8,saber:.4},W)],[70,548e3,TU],[73.8,543e3,B({snow:.6},TU)],[76,541e3,COLD],[81,536e3,ICE],[82.6,53e4,ICE],
-[87,52e4,MELT],[90,515e3,B({t:-2,green:.6,birch:.8,bird:.6,grass:.8},MELT)],[93,51e4,B({t:-1,green:.9,birch:.9,pine:.9,bird:1,sea:0,snow:0},MELT)],[97,5e5,W],[99,48e4,W],[101.5,435e3,COLD],[104.5,43e4,ICE],[116.6,425e3,ICE],
-[119,42e4,MELT],[122,41e4,W4],[129,395e3,W4],[131,36e4,COLD],[133,35e4,ICE],[136.2,34e4,ICE],
-[139,33e4,W3],[142,32e4,W3],[147,25e4,B({rhino:1,horse:1},TU)],[149,245e3,B({rhino:1,horse:1},TU)],[151.5,215e3,W2],[153.6,2e5,W2],[156,16e4,ICE],[158.5,14e4,TOP],[173,135e3,TOP],[175,131e3,ICE],
-[179,125e3,EEM],[192,118e3,EEM],[198,9e4,B({snow:.5,rein:.7},TU)],[200,75e3,COLD],[202.2,65e3,ICE],[203.8,6e4,ICE],[207,5e4,STEP],[221.8,45e3,STEP],
-[224.5,3e4,COLD],[227,23e3,ICE],[229,21e3,TOP],[233.5,18e3,TOP],[235.8,13e3,ICE],[240.5,10200,B({ice:.36},FJ)],[253,9900,B({ice:.1},FJ)],
-[256.5,9500,B({t:-1,green:.7,sea:.1,grass:.7})],[259,9000,B({birch:.9,bird:.6})],[261,8500,B({birch:1,pine:.9,elk:1,bird:1,bear:1,wolf:1,beaver:1,crane:1,eagle:1,redfox:1,hare:1,rein:.6})],[264,7000,B({t:1,birch:1,pine:1,leaf:.5,elk:1,bird:1,bear:1,wolf:1,beaver:1,lynx:1,caper:1,adder:1,crane:1,eagle:1,redfox:1,hare:1,camp:1})],[266.5,4500,B({t:1,birch:1,pine:1,leaf:.5,elk:1,bird:1,bear:1,wolf:1,beaver:1,lynx:1,caper:1,adder:1,crane:1,eagle:1,redfox:1,hare:1,camp:1})],
-[270,2500,B({birch:.9,camp:0,farm:.1},W)],[274,300,NOW],[276,0,NOW],[321,0,B({t:1},NOW)]];
-const SMOOTH=['snow','sea','top'];
+const TU=B({t:-8,snow:.3,green:.12,birch:.05,grass:.6,rein:1,fox:1,ptarm:1,owl:1,goose:1,wolf:1,wolverine:1,hare:1,musk:1,bison:1,horse:1}), COLD=B({t:-13,snow:.95,green:0,grass:.1});
+const ICE=B({t:-18,snow:1,green:0,grass:0,ice:1}), MELT=B({t:-4,snow:.15,green:.15,grass:.25,sea:.05});
+const SAPS=B({t:0,birch:1,pine:.85,leaf:.25,sap:1,fire:1,camp:1,elk:1,rein:1,bear:1,wolf:1,beaver:1,crane:1,eagle:1,hare:1,redfox:1,bird:1});
+const SAV=B({t:2,green:.45,grass:1,erectus:1,bird:.4});
+const EUR=B({t:1,green:.9,birch:.7,pine:.6,leaf:.6,oak:.35,fire:1,bird:.7,deer:1,horse:1});
+const HAP=B({t:0,green:.9,birch:.6,pine:.9,spruce:.4,leaf:.3,antec:1,horse:1,deer:1,hyena:1,beaver:1,bird:.6}), SCH=B({t:1,green:.9,birch:.9,pine:.8,leaf:.6,heidel:1,horse:1,eleph:1,saber:1,merck:1,bird:.6});
+const BAND=B({t:-2,snow:.12,green:.6,grass:1,birch:.45,leaf:.2,heidel:1,fire:1,rein:1,horse:1});
+// The warm valley 400,000 years ago, by day and at dusk
+const HOL=B({t:2,spruce:.55,pine:.2,birch:.5,leaf:1,oak:1,eleph:1,merck:1,aurochs:1,horse:1,deer:1,giant:1,beaver:1,boar:1,roe:1,crane:1,turtle:1,adder:1,redfox:1,eagle:1,lynx:1,lion:1,wolf:1,heidel:1,bird:1});
+const DUSK=B({fire:1,dusk:.55,hyena:1,cavebear:1,saber:1,bird:.2},HOL), NIGHT4=B({dusk:.9,bird:0},DUSK);
+const CAVE=B({t:0,green:.55,grass:.6,leaf:.3,oak:.3,cave:1,antec:1,dusk:.45,deer:1,horse:1}), CAVEW=B({t:-6,snow:.8,green:.2,dusk:.3},CAVE);
+const HARD=B({t:-6,snow:.65,green:.2,grass:.5,birch:.25,pine:.3,heidel:1,rein:1,wolf:1,horse:1,dusk:.2}), GHOST=B({farm:0,heidel:1,fire:1,lion:1,dusk:.4},NOW);
+const KF=[[0,0,NOW],[20.5,0,NOW],[25.5,9500,SAPS],[50.6,9500,SAPS],[54.5,1.9e6,SAV],[81.3,1.8e6,SAV],[83.3,1.6e6,B({fire:1},SAV)],[85.6,1.2e6,B({fire:1},SAV)],
+[88.4,9e5,B({antec:1},EUR)],[90.2,6e5,B({antec:1,heidel:1},EUR)],[92.2,2e5,B({antec:1,heidel:1,neand:1},EUR)],[98.5,2e5,B({antec:1,heidel:1,neand:1},EUR)],
+[102,9e5,HAP],[116,9e5,HAP],[118.5,3e5,SCH],[127.8,3e5,SCH],[130.6,3e5,B({grass:.35,snow:.8},COLD)],[139.8,3e5,B({grass:.35,snow:.8},COLD)],
+[142.3,3e5,BAND],[145.2,3e5,BAND],[147,3e5,COLD],[148.2,4.8e5,B({t:-3},COLD)],[151,4.75e5,W],[153.5,4.7e5,W],[159,4.6e5,TU],[168,4.5e5,TU],[172,4.4e5,COLD],[174.8,4.35e5,ICE],
+[195.4,4.3e5,ICE],[198.2,4.3e5,BAND],[201.6,4.3e5,BAND],[204.2,4.3e5,ICE],[207,4.2e5,ICE],[209.2,4.1e5,MELT],[213,4e5,HOL],
+[278.5,4e5,HOL],[283,4e5,DUSK],[296,4e5,DUSK],[299.5,4e5,NIGHT4],[329,4e5,NIGHT4],[333,4e5,DUSK],[355,4e5,DUSK],[358.5,4e5,NIGHT4],[362,4e5,NIGHT4],[366,4e5,B({dusk:.15},DUSK)],[376,4e5,B({dusk:.15},DUSK)],[383.8,4e5,DUSK],
+[387.6,8.2e5,CAVE],[418.5,8.2e5,CAVE],[422.5,8.2e5,CAVEW],[432.5,8.2e5,CAVEW],[436,4.1e5,HARD],[443.2,4e5,HARD],[446.5,0,NOW],[450.2,0,NOW],[453.6,4e5,GHOST],[465.6,4e5,GHOST],
+[469.4,3.9e5,COLD],[471.2,3.9e5,ICE],[473,3.8e5,ICE],[476.5,0,NOW],[480,0,NOW]];
+// Scenes that are not Järvsö, or that need their own words
+const PLACES=[[22,25.5,'Who came first?'],[25.5,51,'Järvsö, just after the ice'],[51.8,85.6,'Africa, open savanna'],[85.6,98.5,'Later waves into Europe'],[98.5,116.6,'Happisburgh, eastern England'],[116.6,128,'Schöningen, Germany'],[128,140,'Järvsö: nothing found'],[140,147,'Järvsö: was somebody here?'],
+[196.3,203,'If someone was here'],[209.5,217,'Järvsö, a warm spell between ice ages'],[217,222.3,'It happened again 130,000 years ago'],[222.3,280,'Järvsö, warmer than today'],[280,385,'Järvsö, among the predators'],[385,394.5,'A cave shelter'],[394.5,419.5,'Gran Dolina, Spain'],[419.5,433,'A brutal winter'],[433,443.5,'The wild north'],[451,466,'Järvsö, as it might have been']];
+const GROWLS=[297.6,320.6,460.4];
+const SMOOTH=['dusk','snow','sea','top'];
 function stateAt(T){
   let i=1;while(i<KF.length-1&&KF[i][0]<T)i++;
   const [a,ya,A]=KF[i-1],[b,yb,C]=KF[i],f=clamp((T-a)/(b-a)),s={y:mix(ya,yb,f)};
@@ -247,10 +313,10 @@ const shadows=[],farPlants=[],trunks=[];function plant(key,geo,n,place,hue,sh=0)
    vc=mix(vc,vec3(.92,.95,1.),smoothstep(.15,.7,uSnow)*smoothstep(-.1,.6,N.y)*.85);
    w=p+iP*vec3(1.,1.-uFlat,1.);n=N;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
    `varying vec3 vc,w,n;void main(){gl_FragColor=vec4(foggy(lit(vc,normalize(n)),w),1.);}`,{side:THREE.DoubleSide},x));
-  m.frustumCulled=false;m.renderOrder=1;scene.add(m);species[key]=x;plants.push(m);
+  m.frustumCulled=false;m.renderOrder=1;scene.add(m);species[key]=x;m.userData.amount=x.uA;plants.push(m);
   if(sh){const d=new THREE.InstancedBufferGeometry(),c=new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2);for(const k in c.attributes)d.setAttribute(k,c.attributes[k]);d.setIndex(c.index);d.setAttribute("iP",g.attributes.iP);d.setAttribute("iS",g.attributes.iS);d.instanceCount=g.instanceCount;
     const q=new THREE.Mesh(d,mat(`attribute vec3 iP,iS;uniform float uA;varying vec2 v;void main(){v=position.xz;float l=clamp((uA-iS.z*.7)/.3,0.,1.);if(l<=.02||length(iP.xz)>42.||fract(iS.z*53.)>.5){gl_Position=vec4(2.,2.,2.,1.);return;}
-     gl_Position=projectionMatrix*viewMatrix*vec4(position*iS.x*l*${sh.toFixed(1)}+vec3(iP.x,.015,iP.z),1.);}`,`varying vec2 v;void main(){gl_FragColor=vec4(.03,.05,.05,.42*smoothstep(1.,.1,length(v)));}`,{transparent:true,depthWrite:false},x));q.frustumCulled=false;q.visible=false;q.renderOrder=1;scene.add(q);shadows.push(q)}
+     gl_Position=projectionMatrix*viewMatrix*vec4(position*iS.x*l*${sh.toFixed(1)}+vec3(iP.x,.015,iP.z),1.);}`,`varying vec2 v;void main(){gl_FragColor=vec4(.03,.05,.05,.42*smoothstep(1.,.1,length(v)));}`,{transparent:true,depthWrite:false},x));q.frustumCulled=false;q.visible=false;q.renderOrder=1;q.userData.amount=x.uA;scene.add(q);shadows.push(q)}
   else farPlants.push(m);return m;
 }
 function tier(y,r,h,c,s=11){ // one skirt of drooping branches
@@ -271,6 +337,10 @@ plant('spruce',near.spruce,150,spot(13,80,.8,.75,1.65),'#2c5a38',2.7);plant('spr
 plant('pine',near.pine,70,spot(12,80,.8,.9,1.5),'#4a6a3a',2.1);plant('pine',far.pine,300,spot(80,340,.8,.9,1.5),'#4a6a3a');
 plant('birch',near.birch,90,spot(9,75,.8,.7,1.25),'#a0a23a',1.8);plant('birch',far.birch,260,spot(75,270,.8,.8,1.3),'#a0a23a');
 plant('leaf',near.leaf,85,spot(7,70,.9,.6,1.25,12),'#7a9a30',2.0);plant('leaf',far.leaf,130,spot(70,190,.9,.7,1.3),'#7a9a30');
+const oakG=()=>join([[limb(V(0,0,0),V(.1,2.4,0),.5,.34,8),'#5a4a3b'],[limb(V(0,-.05,0),V(0,.5,0),.72,.42,8),'#54453a'],[limb(V(.1,2.2,0),V(1.9,4.2,.5),.24,.1,6),'#5a4a3b'],[limb(V(.1,2.2,0),V(-1.8,4.1,-.4),.25,.1,6),'#5a4a3b'],[limb(V(.1,2.3,0),V(.2,4.8,-1.0),.24,.1,6),'#5a4a3b'],[limb(V(.1,2.1,0),V(-.3,3.9,1.5),.2,.08,6),'#5a4a3b'],
+ blob(2.1,4.6,.5,1.65,'#4a6b2a'),blob(-2.0,4.5,-.5,1.7,'#527430'),blob(.2,5.2,-1.6,1.7,'#466628'),blob(-.4,4.4,1.9,1.45,'#587a34'),blob(.1,6.1,.1,1.9,'#5f8338'),blob(1.2,5.6,1.3,1.2,'#587a34'),blob(-1.3,5.7,.9,1.25,'#5f8338')]);
+near.oak=oakG();fine=0;far.oak=oakG();fine=1;
+plant('oak',near.oak,60,spot(13,80,.85,.8,1.35),'#7d8a30',3.4);plant('oak',far.oak,190,spot(80,300,.8,.9,1.5),'#7d8a30');
 { // grass and flowers
   const p=[],c=[];for(let i=0;i<5;i++){const a=i*1.26,x=Math.cos(a)*.1,z=Math.sin(a)*.1,h=.32+.16*(i%3),d=V(Math.sin(a)*.025,0,-Math.cos(a)*.025);p.push(x-d.x,0,z-d.z,x+d.x,0,z+d.z,x*2.8,h,z*2.8);c.push(0,0,1)}
   const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('tip',new THREE.Float32BufferAttribute(c,1));
@@ -282,7 +352,7 @@ plant('leaf',near.leaf,85,spot(7,70,.9,.6,1.25,12),'#7a9a30',2.0);plant('leaf',f
     if(f>.9)c=mix(c,f>.96?vec3(.98,.95,.85):vec3(.80,.30,.55),tip*smoothstep(.6,1.,uGreen));c=mix(c,vec3(.95),uSnow*tip*.7);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
    `varying vec3 c,w;void main(){gl_FragColor=vec4(foggy(c*(uAmb*.8+uSunC*.5),w),1.);}`,{side:THREE.DoubleSide}));m.frustumCulled=false;m.renderOrder=1;scene.add(m);
 }
-{ const rock=join([[blob(0,.2,0,1,'#85827c')[0],'#85827c']]);plant('rock',rock,90,()=>{const a=rnd()*6.283,r=6+110*rnd();const x=Math.sin(a)*r,z=Math.cos(a)*r;return Math.abs(x-riverX(z))<9?null:[x,z,.25+rnd()**3*1.6]},'#85827c') }
+{ const rock=join([[blob(0,.2,0,1,'#85827c')[0],'#85827c']]);plant('rock',rock,90,()=>{const a=rnd()*6.283,r=6+110*rnd();const x=Math.sin(a)*r,z=Math.cos(a)*r;const big=.25+rnd()**3*1.6;return Math.abs(x-riverX(z))<9||Math.hypot(x,z+6.5)<5?null:[x,z,r<24?Math.min(big,.45):big]},'#85827c') }
 
 /* ---------- Ice ---------- */
 const glacier=new THREE.Mesh(new THREE.PlaneGeometry(1100,1000,110,150).rotateX(-Math.PI/2),mat(`varying vec3 w;varying float s;
@@ -420,10 +490,69 @@ Object.assign(make,{
 Object.assign(WHO,{redfox:['Red fox',LIVES],hare:['Mountain hare',LIVES],wolverine:['Wolverine','lives in northern Sweden today'],roe:['Roe deer',LIVES],aurochs:['Aurochs','extinct wild cattle, bones found in southern Sweden']});
 EXTRA.push(['redfox',8,-9,4,.2],['redfox',-6,9,4,.2],['hare',4,-7,3,.2],['hare',-4,6,3,.2],['hare',7,5,3,.18],['wolverine',9,-12,5,.16],['roe',6,-13,5,.11],['roe',9,-16,5,.11],['roe',-6,14,5,.1],['aurochs',14,-18,5,.08],['aurochs',-9,-20,5,.08],['aurochs',18,-14,5,.08]);
 Object.assign(ROOM,{aurochs:2.3,redfox:1.2,hare:.9,wolverine:1.3,roe:1.4});
-const AREAS=[['mam'],['eleph'],['saber'],['lion'],['rhino','fox'],['giant'],['merck'],['hyena'],['polar'],['seal'],['rein','ptarm'],['bear'],['aurochs'],['musk'],['bison'],['horse'],['elk','caper'],['wolf'],['deer','roe'],['boar','redfox'],['lynx','hare'],['wolverine'],['beaver','turtle'],['crane','adder'],['owl']].map((kinds,i)=>({kinds,i,on:false,set:false,x:0,z:0,nx:0,nz:0,here:0,dx:0,dz:-1,met:false}));
+/* Early humans, their fire, a cave, and the cave bear */
+const axe=(x,y,z,k=1)=>{const g=new THREE.ConeGeometry(.055*k,.17*k,7).translate(0,.085*k,0),b=new THREE.SphereGeometry(.055*k,7,5);return [[flat(g.scale(1,1,.45).translate(x,y,z)),'#8b8f94'],[flat(b.scale(1,.8,.45).translate(x,y,z)),'#7a7e84']]};
+const bone=(x,z,a,l=.3)=>{const u=V(Math.cos(a)*l/2,0,Math.sin(a)*l/2),q=V(x,.05,z),A=q.clone().sub(u),D=q.clone().add(u);return [[limb(A,D,.022,.022,6),'#e9dfc8'],...[A,D].map(p=>[ball(p.x,p.y,p.z,.04,.035,.04,6),'#e9dfc8'])]};
+function human(o){ // o: height, skin, hair, wear, brow, stocky, what the hands hold, dressed (tunic and leggings)
+  const g=new THREE.Group(),k=o.h/1.76,w=o.st||1,s=o.skin,f=o.wear,legC=o.dressed?o.wear2:s,P=[];
+  const hip=.88;
+  P.push([limb(V(0,hip-.04,0),V(0,1.4,0),.15*w,.195*w,12).scale(1,1,.72),o.dressed?f:s],[ball(0,1.33,0,.215*w,.13,.14,12),o.dressed?f:s]);
+  P.push([new THREE.CylinderGeometry(.17*w,.235*w,o.dressed?.52:.4,12,1,false).scale(1,1,.85).translate(0,o.dressed?.82:.85,0),f]);
+  if(!o.dressed)P.push([limb(V(-.16*w,.98,.05),V(.15*w,1.42,.03),.1,.085,8),f],[limb(V(-.16*w,.98,-.05),V(.15*w,1.42,-.05),.1,.085,8),f]); // a hide over one shoulder
+  else P.push([ball(0,1.42,0,.2*w,.075,.15,10),o.fur||'#d8c7a8'],[new THREE.TorusGeometry(.18*w,.02,5,14).rotateX(Math.PI/2).translate(0,1.0,0),'#3b2a1d']);
+  g.add(new THREE.Mesh(join(P),hide));
+  const legs=[1,-1].map(d=>{const m=new THREE.Mesh(join([[limb(V(0,.04,0),V(0,-.42,.03),.09*w,.062*w,8),legC],[ball(0,-.42,.03,.064*w,.07,.066*w,8),legC],[limb(V(0,-.42,.03),V(0,-.82,0),.06*w,.04,8),legC],[ball(0,-.845,.05,.05,.035,.125,8),o.dressed?'#4a3524':s]]),hide);m.position.set(d*.1*w,hip,0);g.add(m);return m});
+  const arms=[1,-1].map((d,i)=>{const q=o.hold?.[i],A=[[limb(V(0,.02,0),V(d*.05,-.3,0),.062*w,.048*w,8),o.dressed?f:s],[limb(V(d*.05,-.3,0),V(d*.03,-.5,.2),.047*w,.036*w,8),o.dressed?f:s],[ball(d*.03,-.52,.23,.045,.05,.05,8),s]];
+    if(q==='spear')A.push([limb(V(d*.05,-1.3,.27),V(d*.02,.95,.2),.02,.014,6),'#a58258'],[limb(V(d*.02,.95,.2),V(d*.015,1.12,.195),.016,.002,6),'#5d4630']);
+    if(q==='stick')A.push([limb(V(d*.05,-1.28,.27),V(d*.0,.35,.2),.026,.032,6),'#7a5b3c']);
+    if(q==='flint')A.push([limb(V(d*.05,-1.3,.27),V(d*.02,.75,.2),.017,.014,6),'#8a6b48'],...axe(d*.02,.75,.2,.9));
+    if(q==='axe')A.push(...axe(d*.03,-.53,.27,1.15));
+    A.push([ball(0,0,0,.078*w,.07,.075*w,9),o.dressed?f:s]);const m=new THREE.Mesh(join(A),hide);m.position.set(d*.225*w,1.36,0);g.add(m);return m});
+  const b=o.brow||0,H=[[limb(V(0,-.04,-.01),V(0,.12,.02),.07*w,.06*w,8),s],[ball(0,.225,b*.1-.005,.1+b*.05,.125-b*.12,.122+b*.12,12),s],[ball(0,.15,.055,.076+b*.1,.075,.075+b*.1,10),s],[ball(0,.19,.13+b*.12,.02+b*.06,.03,.026,7),s],...eyes(.04,.222,.112+b*.14,.012)];
+  if(b)H.push([ball(0,.253,.095+b*.14,.088,.022,.04,8),s]);
+  H.push([ball(0,.262-b*.15,-.035,.115+b*.05,.115-b*.1,.115+b*.08,12),o.hair],[ball(0,.15,-.085,.095,.12,.06,9),o.hair]);
+  if(o.beard)H.push([ball(0,.1,.085+b*.06,.07,.075,.055,9),o.hair]);
+  H.push(...[1,-1].map(d=>[ball(d*(.105+b*.05),.2,.0,.015,.03,.02,6),s]));
+  const hd=new THREE.Mesh(join(H),hide);hd.position.set(0,1.46,b*.12);g.add(hd);
+  const sh=new THREE.Mesh(new THREE.CircleGeometry(1,16).rotateX(-Math.PI/2),shade);sh.scale.set(.34,1,.34);sh.position.y=.03;sh.renderOrder=2;g.add(sh);
+  g.scale.setScalar(k);const out=new THREE.Group();out.add(g);out.userData={legs,arms,hd,L:hip*k*.62,dip:.35,man:1};return out;
+}
+const FLAME=['#ff7a1c','#ffb030','#ffe27a'].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.92}));
+function flames(k){const g=new THREE.Group();[[0,0,.26,.85,0],[.12,.06,.15,.55,0],[-.12,.05,.16,.6,0],[0,.05,.17,.6,1],[.03,.08,.09,.35,2]].forEach(([x,z,r,h,i])=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r*k,h*k,8,1).translate(0,h*k/2,0),FLAME[i]);m.position.set(x*k,.06,z*k);m.userData.i=i+x*9;g.add(m)});return g}
+const fires=[0,1,2,3,4,5,6,7,8].map(i=>i*.698);
+function campfire(k=1){const g=new THREE.Group(),P=[[new THREE.CircleGeometry(.62*k,18).rotateX(-Math.PI/2).translate(0,.02,0),'#1d1815']];
+  for(const a of fires)P.push([blob(Math.sin(a)*.55*k,.06,Math.cos(a)*.55*k,.13*k,'#77736c')[0],'#77736c']);
+  for(let i=0;i<4;i++){const a=i*.785+.3;P.push([limb(V(Math.sin(a)*.42*k,.06,Math.cos(a)*.42*k),V(-Math.sin(a)*.3*k,.17,-Math.cos(a)*.3*k),.05*k,.045*k,6),'#3a281c'])}
+  g.add(new THREE.Mesh(join(P),hide));const f=flames(k);g.add(f);g.userData={still:1,flames:[f],L:.3};return g}
+const FOLKS={erectus:3,antec:4,heidel:5,neand:3,sap:5}, FOLK='never found in Sweden, ';
+Object.assign(make,{
+ erectus:()=>human({h:1.78,skin:'#6b4630',hair:'#1d1512',wear:'#8a6338',brow:.2,hold:['stick','axe']}),
+ antec:()=>human({h:1.7,skin:'#8a5d40',hair:'#2a1c15',wear:'#6f4d2f',brow:.14,hold:['stick','axe']}),
+ heidel:()=>human({h:1.75,skin:'#9a6b4c',hair:'#33211a',wear:'#5d4029',brow:.2,st:1.14,beard:1,hold:['spear',0]}),
+ neand:()=>human({h:1.64,skin:'#c08d6c',hair:'#7a3f22',wear:'#4a3527',brow:.2,st:1.24,beard:1,hold:[0,'axe']}),
+ sap:()=>human({h:1.72,skin:'#8d5f43',hair:'#1f1714',wear:'#9c7044',wear2:'#6a4a31',dressed:1,hold:['flint',0]}),
+ fire:()=>campfire(1),
+ cave:()=>{const g=new THREE.Group(),P=[],ring=(z,rx,ry,r,c,n,o=0)=>{for(let i=0;i<=n;i++){const a=Math.PI*i/n+o;P.push([blob(Math.cos(a)*rx,Math.sin(a)*ry,z+Math.sin(i*5.1)*.18,r*(.85+.3*h2(i,z*7)),c)[0],c])}};
+   ring(.1,2.25,2.35,.72,'#7d776e',11);ring(-.75,2.15,2.2,.68,'#5b554d',11,.05);ring(-1.6,1.95,2.0,.75,'#37312c',10);ring(-2.3,1.5,1.5,.85,'#1d1815',8);
+   ring(-.7,3.1,3.05,.95,'#857f75',9);ring(-1.9,2.9,2.8,1.1,'#777168',8);ring(-2.9,1.9,1.9,1.25,'#6c675e',6);
+   for(const [x,z,r] of [[-2.9,.7,.5],[2.8,.9,.6],[-2.2,1.2,.3],[2.1,1.5,.25],[3.5,.2,.7],[-3.6,-.1,.75]])P.push([blob(x,r*.4,z,r,'#7d776e')[0],'#7d776e']);
+   P.push([new THREE.CircleGeometry(2.3,24).scale(1,1.6,1).rotateX(-Math.PI/2).translate(0,.025,-.9),'#4a3d30']);
+   for(const [x,z] of [[-.9,.6],[.35,1.1],[1.1,.4]])P.push(...axe(0,0,0,1.3).map(([q,c])=>[q.rotateX(-Math.PI/2).rotateY(x*3).translate(x,.06,z),c]));
+   for(const [x,z,a] of [[-.35,.75,.4],[.75,.8,2],[-1.2,.1,1.1],[.1,.35,2.7]])P.push(...bone(x,z,a));
+   g.add(new THREE.Mesh(join(P),hide));
+   const dark=new THREE.Mesh(new THREE.SphereGeometry(1,18,12,0,Math.PI*2,0,Math.PI/2).scale(2.1,2.2,1.5).translate(0,0,-1.55),new THREE.MeshBasicMaterial({color:0x0d0907,side:THREE.BackSide}));g.add(dark);
+   const glow=[1.5,1.15,.8,.5].map((r,i)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,24),new THREE.MeshBasicMaterial({color:0xff7a1c,transparent:true,opacity:.11,blending:THREE.AdditiveBlending,depthWrite:false}));m.position.set(0,.6,-2.2+i*.05);m.renderOrder=4;g.add(m);return m});
+   const f=campfire(.8);f.position.set(0,.03,-1.25);g.add(f);g.userData={still:1,back:2.2,flames:f.userData.flames,glow,L:1.2};return g},
+ cavebear:()=>beast({leg:.82,len:2.35,dep:1.25,wid:.98,c:'#5b4330',dark:'#3f2d1f',lr:.18,hump:.5,ny:.3,dip:.35,head:(c,k)=>[[limb(V(0,-.05,-.3),V(0,.14,.34),.5,.35,12),c],[ball(0,.24,.48,.32,.31,.32),c],[ball(0,.36,.58,.24,.2,.2),c],[ball(0,.08,.82,.15,.14,.22),'#8a6f52'],[ball(0,.13,1.03,.05,.04,.04,6),'#111111'],...ears(.26,.52,.36,.085,.1,k),...eyes(.12,.27,.77,.022)]})
+});
+Object.assign(WHO,{erectus:['Homo erectus','first to leave Africa, '+FOLK+'extinct'],antec:['Homo antecessor',FOLK+'known from Spain and probably England'],heidel:['Homo heidelbergensis',FOLK+'known from Germany and England'],neand:['Neanderthal',FOLK+'known from Germany and further south'],
+ sap:['Stone Age hunter-gatherers','the first people known here'],fire:['Campfire','wood smoke, stone tools and company'],cave:['Cave shelter','a scene like those in Spain, not a find from here'],cavebear:['Cave bear','extinct, '+SOUTH]});
+EXTRA.push(...[['erectus',3],['antec',4],['heidel',5],['neand',3],['sap',5]].flatMap(([k,n])=>Array.from({length:n},()=>[k,0,0,2.2,.16])),['fire',0,0,0,0],['cave',0,0,0,0],['cavebear',12,-14,5,.09]);
+Object.assign(ROOM,{erectus:1.2,antec:1.2,heidel:1.2,neand:1.2,sap:1.2,fire:1.3,cave:1,cavebear:2.6});
+const AREAS=[['fire','erectus','antec','heidel','neand','sap'],['cave'],['cavebear'],['mam'],['eleph'],['saber'],['lion'],['rhino','fox'],['giant'],['merck'],['hyena'],['polar'],['seal'],['rein','ptarm'],['bear'],['aurochs'],['musk'],['bison'],['horse'],['elk','caper'],['wolf'],['deer','roe'],['boar','redfox'],['lynx','hare'],['wolverine'],['beaver','turtle'],['crane','adder'],['owl']].map((kinds,i)=>({kinds,i,on:false,set:false,x:0,z:0,nx:0,nz:0,here:0,dx:0,dz:-1,met:false}));
 const AREA={};AREAS.forEach(a=>a.kinds.forEach(k=>AREA[k]=a));
 // Who the voice is talking about: that group comes to where you are
-const STARS=[[0,'elk'],[27,'elk'],[62,'rein'],[75,''],[92,'elk'],[101,''],[118,'bear'],[130,''],[137.4,'elk'],[142.6,'rein'],[149.4,'giant'],[154.6,''],[176,'deer'],[195,''],[203,'mam'],[223.5,''],[237,'seal'],[254,'elk']];
+const STARS=[[0,'elk'],[24.3,'sap'],[128,''],[140.2,'heidel'],[149,'elk'],[155.5,'rein'],[172,''],[195.6,'heidel'],[204,''],[209,'eleph'],[227,'deer'],[241.5,'merck'],[251.8,'eleph'],[258.3,'merck'],[261.8,'aurochs'],[266.8,'horse'],[270.8,'giant'],[280,'heidel'],[296.2,'lion'],[302,'wolf'],[304.4,'hyena'],[306.6,'cavebear'],[312.8,'hyena'],[318.6,'lion'],[328.8,'heidel'],[335.4,'lion'],[341,'heidel'],[364.8,'hyena'],[370,'heidel'],[385,'cave'],[433.4,'heidel'],[444,'elk'],[450.6,'heidel'],[472,'elk']];
 let starI=-1,awake=null,relay=true;const trees=trunks;
 const GAP=12,cellAt=(i,j)=>[(i+j*.5)*GAP,j*GAP*.866-6.5]; // a honeycomb of patches, 12 m apart, the first one just in front of the start
 function place(areas,ex,ez){ // nearest free patches, those you are facing first
@@ -437,7 +566,7 @@ function areas(s,dt,snap){
   if(si!==starI){for(const a of AREAS)a.met=false;starI=si;relay=true}
   const dist=a=>Math.hypot(a.nx-ex,a.nz-ez),on=AREAS.filter(a=>a.on);let best=null;for(const a of on)if(a.set&&(!best||dist(a)<dist(best)))best=a;
   if(on.length&&(!best||dist(best)>11))relay=true; // walked off the edge, or the group here has died out: bring the others round
-  if(relay&&(on.length||snap)){if(!star||star.on||snap){relay=false;for(const a of on)a.set=false;place([...on].sort((a,b)=>(b===star)-(a===star)||a.met-b.met||a.i-b.i),ex,ez)}}
+  if(relay&&(on.length||snap)){if(!star||star.on||snap){relay=false;for(const a of on)a.set=false;place([...on].sort((a,b)=>(b===star)-(a===star)||a.met-b.met||a.i-b.i),ex,ez);if(star&&star.on)awake=star}}
   else{const late=on.filter(a=>!a.set);if(late.length)place(late,ex,ez)}
   best=null;for(const a of on)if(a.set&&(!best||dist(a)<dist(best)))best=a;
   if(!awake||!awake.on||!awake.set||(best&&dist(best)<dist(awake)-1.2)){const was=awake;awake=best;
@@ -467,21 +596,31 @@ const HERD=[['elk',9,-17,5,.10],['elk',21,-9,6,.08],['elk',-6,24,6,.09],['wolf',
 function animals(s,time,dt,snapNow){
   seen=null;seenBest=9;at3.set(0,0,-1).transformDirection(cam.matrixWorld);soar(s,time);
   stateNow=s;areas(s,dt,snapNow);const ex=G.uEye.value.x,ez=G.uEye.value.z,num={};
-  for(const a of HERD){const ar=AREA[a.k],n=num[a.k]=(num[a.k]??-1)+1,p=Math.min(s[a.k],ar.here);if(p<.02){a.m.visible=false;a.on=0;continue}
+  const folk=AREA.fire.kinds.filter(k=>k!=='fire'&&s[k]>.02);for(const a of HERD){const ar=AREA[a.k],U=a.m.userData,n=num[a.k]=(num[a.k]??-1)+1,p=Math.min(s[a.k],ar.here);if(p<.02){a.m.visible=false;a.on=0;continue}
+    if(U.still){ // fire and cave: they stay put, and the cave opens towards you
+      const b=U.back||0;let x=ar.x+ar.dx*b,z=ar.z+ar.dz*b;a.m.visible=true;a.m.position.set(x,camOn?0:H(x,z)-.02,z);a.m.rotation.y=Math.atan2(-ar.dx,-ar.dz);a.m.scale.setScalar(ss(0,.8,p)||.001);
+      U.flames.forEach(f=>f.children.forEach((m,i)=>{const q=time*(9+i)+m.userData.i*7;m.scale.set(1+.12*Math.sin(q*1.3),.8+.22*Math.sin(q)+.14*Math.sin(q*2.3),1);m.rotation.z=.12*Math.sin(q*.7)}));U.glow?.forEach((m,i)=>m.material.opacity=.1+.03*Math.sin(time*11+i));
+      if(p>.3)see(a.k,x,(camOn?0:H(x,z))+U.L,z);continue}
     a.clk=(a.clk??time)+dt*mix(.12,1,ss(4,11,Math.hypot(a.px-ex,a.pz-ez))); // calm down when you come close
     const w=a.clk*a.v*1.6+a.f,q=w+Math.sin(w*2)*.5,out=(1-ss(0,1,p))*13,rm=ROOM[a.k]||1.7,r=Math.min(a.r*.4,2),c=s[ar.kinds[0]]>.3?ar.kinds.indexOf(a.k):0,th=n*2.4+c*1.3+ar.i,sp0=(c?2.6:0)+rm*.95*Math.sqrt(n);
+    const sit=U.man?Math.max(s.fire,0):0;if(U.man){ // people: a ring round the fire, or walking together
+      const ci=Math.max(0,folk.indexOf(a.k)),R=mix(.75,1.75,sit)+ci*.95+(n%2)*.4;a.R=mix(a.R??R,R,Math.min(1,dt*1.2));a.go=(a.go??0)+dt*(1-sit);
+      const wk=a.go*.3;a.th=Math.atan2(-ar.dx,-ar.dz)+.85+(n+.5)/FOLKS[a.k]*4.58+ci*.3;a.ox=Math.sin(a.th)*a.R+Math.sin(wk)*2*(1-sit);a.oz=Math.cos(a.th)*a.R+Math.sin(wk*2)*.8*(1-sit)}
     const back=Math.max(0,rm-1.7)*1.3;let x=ar.x+ar.dx*(back+out)+Math.sin(th)*sp0+Math.sin(q)*r,z=ar.z+ar.dz*(back+out)+Math.cos(th)*sp0+Math.sin(q*1.31+a.f)*r*.8;
+    if(U.man){x=ar.x+ar.dx*out+a.ox;z=ar.z+ar.dz*out+a.oz}
     if(!a.m.userData.swim){const k=.5+rm*.4;for(const t of trees){if(camOn&&t[2])continue;const gx=x-t[0],gz=z-t[1],g=Math.hypot(gx,gz)||.01;if(g<k){x=t[0]+gx/g*k;z=t[1]+gz/g*k}}} // round the trees, not through them
     {const gx=x-ex,gz=z-ez,g=Math.hypot(gx,gz)||1;if(g<rm){x=ex+gx/g*rm;z=ez+gz/g*rm}} // step aside rather than walk through you
     if(!a.on){a.px=x;a.pz=z;a.on=1}
     const dx=x-a.px,dz=z-a.pz,sp=Math.hypot(dx,dz)/Math.max(dt,.001);a.px=x;a.pz=z;
     if(sp>.03){let d=Math.atan2(dx,dz)-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));a.yaw+=d*Math.min(1,dt*3)}
+    if(U.man&&sit>.5&&sp<.4){const d=Math.atan2(ar.x-x,ar.z-z)-a.yaw;a.yaw+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*2)}
     const u=a.m.userData;a.m.visible=true;if(p>.3)see(a.k,x,(camOn?u.swim?1.8:0:u.swim?water.position.y:H(x,z))+(u.L||.1)*1.25,z);a.m.scale.setScalar(a.s*ss(0,.3,p));a.m.rotation.y=a.yaw;
     if(u.snake){a.m.position.set(x,camOn?0:H(x,z)+.01,z);a.m.children.forEach((c,i)=>{c.position.set(Math.sin(a.clk*4-i*.62)*.045*Math.min(1,.3+i*.12),i?0:.012,-i*.036)});continue}
     if(u.swim===2){a.m.position.set(x,camOn?1.1+Math.sin(time*.5+a.f)*.3:water.position.y-1.0+Math.sin(time*1.1+a.f)*.08,z);u.legs.forEach((l,i)=>l.rotation.x=Math.sin(time*3+i*1.57)*.6);u.hd.rotation.x=-.12+Math.sin(time*.8+a.f)*.06;continue}
     if(u.swim){a.m.position.set(x,camOn?1.5+(a.f%1.6)+Math.sin(time*.6+a.f)*.45:water.position.y+Math.sin(time*1.1+a.f)*.13-.02,z);a.m.rotation.x=Math.sin(time*1.1+a.f+1)*.1;continue}
     a.m.position.set(x,camOn?0:H(x,z),z);a.step+=Math.min(sp,5)*dt/u.L*1.9;const amp=clamp(sp*.6,0,.5);
     u.legs.forEach((l,i)=>l.rotation.x=Math.sin(a.step+(i===0||i===3?0:Math.PI)+(i>1?.5:0))*amp);
+    u.arms?.forEach((m,i)=>m.rotation.x=Math.sin(a.step+(i?0:Math.PI))*amp*.6-.12+Math.sin(time*.9+a.f+i)*.04);
     const graze=(1-ss(.08,.5,sp))*(.55+.45*Math.sin(time*.35+a.f*2));u.dipNow=mix(u.dipNow||0,graze>.45?1:0,Math.min(1,dt*1.4));
     u.hd.rotation.x=u.dipNow*u.dip+Math.sin(time*1.4+a.f)*.03;u.hd.rotation.y=(1-u.dipNow)*Math.sin(time*.4+a.f)*.3;
   }
@@ -512,18 +651,20 @@ farm.traverse(o=>o.renderOrder=3);camp.traverse(o=>o.renderOrder=3);scene.add(fa
 
 /* ---------- Put a moment in time on screen ---------- */
 const pal={warm:[C('#dfe9e6'),C('#4c8fc4'),C('#fff0cf'),C('#93a6b2')],cold:[C('#cdd9e2'),C('#7d9db8'),C('#e6ecf4'),C('#a3b4c6')],top:[C('#e4f0f6'),C('#3f86c0'),C('#fffaf0'),C('#a9c0d4')]};
+const NIGHT=[C('#3a3550'),C('#141d3a'),C('#5a4a52'),C('#38425e')];
 const GN=[G.uFogC.value,G.uSkyT.value,G.uSunC.value,G.uAmb.value], dying={};
 const hydrate=(time,dt,T,snap)=>{
   const s=stateAt(T),n=stateAt(Math.min(END,T+.4));
-  for(const k of ['spruce','pine','birch','leaf']){const x=species[k];x.uA.value=s[k];const go=n[k]<s[k]-1e-4?1:n[k]>s[k]+1e-4?0:dying[k]||0;dying[k]=go;x.uD.value=snap?go:clamp(x.uD.value+(go?1:-1)*dt*1.6)}
+  for(const k of ['spruce','pine','birch','leaf','oak']){const x=species[k];x.uA.value=s[k];const go=n[k]<s[k]-1e-4?1:n[k]>s[k]+1e-4?0:dying[k]||0;dying[k]=go;x.uD.value=snap?go:clamp(x.uD.value+(go?1:-1)*dt*1.6)}
   species.rock.uA.value=1;species.rock.uD.value=0;
   const cold=ss(.1,.85,s.snow);GN.forEach((c,i)=>c.copy(pal.warm[i]).lerp(pal.cold[i],cold).lerp(pal.top[i],s.top));
+  if(s.dusk)GN.forEach((c,i)=>c.lerp(NIGHT[i],s.dusk*.78));
   scene.fog.color.copy(GN[0]);scene.fog.density=G.uFogD.value=mix(mix(.0021,.0036,cold),.0032,s.top);
   sun.color.copy(GN[2]);hemi.color.copy(GN[3]).multiplyScalar(1.5);
-  G.uTime.value=time;G.uSnow.value=s.snow;G.uGreen.value=s.green;G.uForest.value=clamp((s.spruce+s.pine+s.birch*.5)/2.3);G.uFarm.value=s.farm;G.uIce.value=s.ice;G.uSea.value=s.sea;G.uTop.value=s.top;G.uGrass.value=s.grass;
+  G.uTime.value=time;G.uSnow.value=s.snow;G.uGreen.value=s.green;G.uForest.value=clamp((s.spruce+s.pine+s.birch*.5+s.oak)/2.3);G.uFarm.value=s.farm;G.uIce.value=s.ice;G.uSea.value=s.sea;G.uTop.value=s.top;G.uGrass.value=s.grass;
   water.position.y=-.35+s.sea*36;
   const eye=Math.max(H(wx,wz)+1.7,water.position.y+1.9+Math.sin(time*.8)*.06*s.sea);if(!xr)cam.position.set(wx,mix(eye,202.2,ss(0,.6,s.top)),wz);G.uEye.value.copy(cam.position);
-  domeA.value=ss(.5,.62,s.ice)*(1-ss(.45,1,s.top));dome.visible=domeA.value>.003;{const see=domeA.value<.999&&s.top<.5;for(const m of plants)m.visible=see}glacier.visible=s.ice>.004&&domeA.value<.999&&s.top<.5;cap.visible=s.top>.4;
+  domeA.value=ss(.5,.62,s.ice)*(1-ss(.45,1,s.top));dome.visible=domeA.value>.003;{const see=domeA.value<.999&&s.top<.5;for(const m of plants)m.visible=see&&m.userData.amount.value>.004}glacier.visible=s.ice>.004&&domeA.value<.999&&s.top<.5;cap.visible=s.top>.4;
   bergs.visible=s.sea>.2;bergs.position.y=water.position.y;bergs.children.forEach((b,i)=>{const k=ss(.3,1,s.sea)*(i<5+s.ice*30?1:.0001);b.scale.set(b.userData.s[0]*k,b.userData.s[1]*k,b.userData.s[2]*k);b.rotation.y=i+time*.02;b.position.y=Math.sin(time*.6+i)*.1});
   farm.visible=s.farm>.02;farm.scale.y=Math.max(.02,ss(0,1,s.farm));camp.visible=s.camp>.05;camp.userData.f.scale.set(1,.8+.3*Math.sin(time*11)+.15*Math.sin(time*23),1);
   snowN.value=dome.visible&&domeA.value>.9?0:clamp((s.snow-.3)*1.2)*(1-s.top*.5);snowV.value=1+s.snow*2;
@@ -531,7 +672,7 @@ const hydrate=(time,dt,T,snap)=>{
   if(camOn){ // AR: only animals and plants are drawn; ground, sky and buildings are the real ones
     if(!xr)cam.position.set(wx,+$('tall').value,wz);if(xr)G.uEye.value.setFromMatrixPosition(cam.matrixWorld);else G.uEye.value.copy(cam.position);G.uFogD.value=scene.fog.density=.0008;
     for(const o of [ground,water,sky,glacier,dome,cap,bergs,farm,camp,snowPts,...farPlants])o.visible=false}
-  if(camOn)G.uGrass.value*=1-ss(0,.4,s.sea);G.uFlat.value=camOn?1:0;for(const o of shadows)o.visible=camOn;
+  if(camOn)G.uGrass.value*=1-ss(0,.4,s.sea);G.uFlat.value=camOn?1:0;for(const o of shadows)o.visible=camOn&&o.userData.amount.value>.004;
   animals(s,time,dt,snap);birds(s.bird,time);return s;
 };
 
@@ -546,22 +687,28 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='
 function look(dt){if(sensor){qY.setFromAxisAngle(Yx,dragY+(yaw0||0)).multiply(qS);cam.quaternion.slerp(qY,Math.min(1,dt*14))}else{eu.set(dragP,dragY,0,'YXZ');cam.quaternion.setFromEuler(eu)}}
 
 /* ---------- Sound: recorded voice, plus wind, river, birds and ice made on the fly ---------- */
-const voice=new Audio();voice.preload='auto';voice.src='narration.mp4';voice.setAttribute('playsinline','');
+const voice=new Audio();voice.preload='auto';voice.src='narration.mp3';voice.setAttribute('playsinline','');
 let T=0,playing=false,voiceOK=true,ac,amb;
 voice.addEventListener('error',()=>{voiceOK=false;$('note').textContent='The recorded voice could not load. The story will play with captions only.'});
 function startAmbient(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();
   const b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*9}
   const ch=(type,f,q)=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;s.loop=true;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.value=0;s.connect(fl).connect(g).connect(ac.destination);s.start(0,Math.random()*2);return {g:g.gain,f:fl.frequency}};
-  amb={wind:ch('bandpass',420,1.1),river:ch('highpass',900,.4),ice:ch('lowpass',85,5),next:0}}catch(e){ac=null}}
+  amb={wind:ch('bandpass',420,1.1),river:ch('highpass',900,.4),ice:ch('lowpass',150,4),next:0}}catch(e){ac=null}}
 function ambient(s,time){if(!amb)return;const on=$('intro').hidden?1:0,t=ac.currentTime,under=domeA.value;
   amb.wind.g.setTargetAtTime(on*(1-under)*(.012+.075*s.snow)*(1+.5*Math.sin(time*.7)),t,.4);amb.wind.f.setTargetAtTime(330+170*Math.sin(time*.43)+120*s.snow,t,.5);
   amb.river.g.setTargetAtTime(on*(1-under)*(1-s.top)*(1-ss(.4,.8,s.snow))*.035,t,.5);amb.ice.g.setTargetAtTime(on*(ss(.1,.5,s.ice)*(1-s.top)*.3)*(1+.8*Math.sin(time*.9)*Math.sin(time*.37)),t,.4);
   if(on&&s.bird>.4&&time>amb.next){amb.next=time+.5+Math.random()*2.2;const f=2300+Math.random()*1900;for(let i=0,n=2+Math.random()*4|0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),a=t+i*.13;o.frequency.setValueAtTime(f*(1+.15*(i%2)),a);o.frequency.exponentialRampToValueAtTime(f*(.8+Math.random()*.5),a+.09);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.012,a+.02);g.gain.linearRampToValueAtTime(0,a+.1);o.connect(g).connect(ac.destination);o.start(a);o.stop(a+.12)}}}
+// Fire crackling, and a big cat growling out of sight
+const puff=(type,f,q,g0,len,mod)=>{const t=ac.currentTime,g=ac.createGain(),fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(g0,t+len*.25);g.gain.linearRampToValueAtTime(0,t+len);fl.connect(g).connect(ac.destination);return fl};
+let growlAt=0;function extraSounds(s){if(!ac||ac.state!=='running'||!$('intro').hidden)return;const t=ac.currentTime;
+  if(Math.max(s.fire,s.cave)>.4&&Math.random()<.16){const o=ac.createOscillator();o.type='square';o.frequency.setValueAtTime(900+Math.random()*2600,t);o.frequency.exponentialRampToValueAtTime(200,t+.02);o.connect(puff('bandpass',1500+Math.random()*2500,1.5,.01+Math.random()*.03,.022));o.start(t);o.stop(t+.03)}
+  const due=GROWLS.findIndex(g=>T>=g&&T<g+1);if(playing&&due>=0&&growlAt!==due+1){growlAt=due+1;const out=puff('lowpass',520,2,.16,2.3),am=ac.createGain(),lf=ac.createOscillator(),ld=ac.createGain();lf.frequency.value=23;ld.gain.value=.45;am.gain.value=.55;lf.connect(ld).connect(am.gain);am.connect(out);for(const d of [0,7]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(78+d,t);o.frequency.linearRampToValueAtTime(112+d,t+.7);o.frequency.linearRampToValueAtTime(58+d,t+2.3);o.connect(am);o.start(t);o.stop(t+2.4)}lf.start(t);lf.stop(t+2.4)}
+  else if(due<0)growlAt=0}
 let wake;
 function setPlay(on){if(on&&T>=END-.1)T=0;playing=on;$('play').textContent=on?'Explore':T>=END-.1?'Replay':'Continue';nextT=0;
-  if(on){ac?.resume();if(voiceOK){voice.currentTime=T;voice.play().catch(e=>{if(e.name==='NotAllowedError')setPlay(false);else if(e.name!=='AbortError')voiceOK=false})}if(!wake||wake.released)navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{})}
+  if(on){ac?.resume();if(voiceOK&&!(T>=voice.duration-.2)){voice.currentTime=T;voice.play().catch(e=>{if(e.name==='NotAllowedError')setPlay(false);else if(e.name!=='AbortError')voiceOK=false})}if(!wake||wake.released)navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{})}
   else voice.pause()}
-let snap=true;function seek(t){T=clamp(+t,0,END);snap=true;if(voiceOK)try{voice.currentTime=T}catch(e){}}
+let snap=true;function seek(t){T=clamp(+t,0,END);snap=true;if(!playing)$('play').textContent=T>=END-.1?'Replay':'Continue';if(voiceOK)try{voice.currentTime=T}catch(e){}}
 $('play').onclick=()=>setPlay(!playing);$('seek').oninput=e=>seek(e.target.value);
 $('face').onclick=()=>{yaw0=null;dragY=0;dragP=.02;wx=wz=tx=tz=0;if(xr)xr.recentre();relay=true};
 /* ---------- Walking without tracking: feel footsteps, or hold the Walk button ---------- */
@@ -572,7 +719,7 @@ function onShake(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null||xr)
 {const w=$('walk');w.onpointerdown=e=>{hold=true;w.setPointerCapture(e.pointerId)};w.onpointerup=w.onpointercancel=w.onlostpointercapture=()=>hold=false;w.oncontextmenu=e=>e.preventDefault();
  w.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){hold=true;e.preventDefault()}};w.onkeyup=w.onblur=()=>hold=false}
 function walk(dt){if(xr)return;if(hold)stride(1.5*dt);const k=Math.min(1,dt*4);wx+=(tx-wx)*k;wz+=(tz-wz)*k}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing)setPlay(false);ac?.suspend()}else ac?.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing&&xr)setPlay(false);ac?.suspend()}else ac?.resume()});
 
 $('tallL').hidden=true;
 
@@ -631,7 +778,7 @@ async function motion(){ // must be reached straight from the tap: iOS insists
 async function camera(){try{const get=()=>navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});
   const s=await get().catch(e=>e.name==='NotAllowedError'?Promise.reject(e):new Promise(r=>setTimeout(r,1200)).then(get));
   const v=$('cam');v.srcObject=s;v.hidden=false;await v.play().catch(()=>{});camOn=true;$('tallL').hidden=false;size();return true}catch(e){$('report').textContent='Camera could not start: '+e.name;return false}}
-function open(msg){$('intro').hidden=true;$('top').hidden=$('bottom').hidden=false;curve();T=0;snap=true;startAmbient();setPlay(true);if(msg){hint=msg;hintT=performance.now()+6000}}
+function open(msg){$('intro').hidden=true;$('top').hidden=$('bottom').hidden=false;curve();if(T>=END-.1)T=0;snap=true;startAmbient();setPlay(true);if(msg){hint=msg;hintT=performance.now()+6000}}
 let hint='',hintT=0,ready=false,msg='';
 const leave=async()=>{if(xr){switching=true;await xr.session.end().catch(()=>{});await new Promise(r=>setTimeout(r,600));switching=false}ready=false;$('black').hidden=true};
 $('simple').onclick=async()=>{ // plain camera picture, no tracking
@@ -657,20 +804,20 @@ $('nocam').onclick=async()=>{$('simple').hidden=true;const m=await motion();open
 
 /* ---------- Climate line and readouts ---------- */
 let head;
-function curve(){const svg=$('line').firstElementChild,w=svg.clientWidth,X=t=>t/END*w,Y=t=>6+(3-t)/21*32;let d='';for(let i=0;i<=320;i+=1)d+=`${i?'L':'M'}${X(i).toFixed(1)} ${Y(stateAt(i).t).toFixed(1)}`;
-  const lab=[[29,'600,000'],[110,'430,000'],[178,'125,000'],[230,'21,000'],[292,'Today']];
+function curve(){const svg=$('line').firstElementChild,w=svg.clientWidth,X=t=>t/END*w,Y=t=>6+(3-t)/21*32;let d='';for(let i=0;i<=END;i+=1.5)d+=`${i?'L':'M'}${X(i).toFixed(1)} ${Y(stateAt(i).t).toFixed(1)}`;
+  const lab=[[68,'1.9 million'],[185,'Ice'],[280,'400,000'],[402,'800,000']];
   svg.innerHTML=`<defs><linearGradient id="gr" x1="0" y1="6" x2="0" y2="38" gradientUnits="userSpaceOnUse"><stop offset=".1" stop-color="#ffb54a"/><stop offset=".6" stop-color="#a9dcec"/></linearGradient></defs><path d="${d}L${w} 40L0 40Z" fill="url(#gr)" opacity=".28"/><path d="${d}" fill="none" stroke="url(#gr)" stroke-width="2.5" stroke-linejoin="round"/>`+lab.map(([t,s])=>`<text x="${X(t)}" y="55" fill="#f6f8f4" font-size="13" text-anchor="middle">${s}</text>`).join('')+`<g id="head"><line y1="0" y2="42" stroke="#fff" stroke-width="2"/><circle r="6" fill="#fff"/></g>`;head=svg.querySelector('#head');head.Y=Y;head.X=X}
 let lastCap='',shown='',seenAt=0;function naming(){const n=performance.now();if(seen)seenAt=n;const k=seen||(n-seenAt<1200?shown:'');if(k===shown)return;shown=k;const w=who;w.textContent='';if(k){const b=document.createElement('b');b.textContent=WHO[k][0];w.append(b,WHO[k][1][0].toUpperCase()+WHO[k][1].slice(1))}}
-function readout(s){naming();pointer();const y=s.y,n=y>2e4?Math.round(y/1e3)*1e3:Math.round(y/100)*100;$('year').textContent=n<100?'Today':n.toLocaleString('en-GB')+' years ago';
-  const t=Math.round(Math.abs(s.t));$('phase').textContent=phase(s)+(n<100||!t?'':`, roughly ${t}°C ${s.t<0?'colder':'warmer'} than today`);
-  $('co2').hidden=!(T>287&&T<301.5);let c='';for(const q of CAPS)if(T>=q[0])c=q[1];if(performance.now()<hintT)c=hint;if(c!==lastCap)$('cap').textContent=lastCap=c;
+function readout(s){naming();pointer();const y=s.y,n=y>2e4?Math.round(y/1e3)*1e3:Math.round(y/100)*100;$('year').textContent=n<100?'Today':n>=1e6?(n/1e6).toFixed(1).replace('.0','')+' million years ago':n.toLocaleString('en-GB')+' years ago';
+  const t=Math.round(Math.abs(s.t));const pl=PLACES.find(q=>T>=q[0]&&T<q[1]);$('phase').textContent=pl?pl[2]:phase(s)+(n<100||!t?'':`, roughly ${t}°C ${s.t<0?'colder':'warmer'} than today`);
+  let c='';for(const q of CAPS)if(T>=q[0])c=q[1];if(performance.now()<hintT)c=hint;if(c!==lastCap)$('cap').textContent=lastCap=c;
   $('seek').value=T;if(head){head.setAttribute('transform',`translate(${head.X(T)} 0)`);head.lastChild.setAttribute('cy',head.Y(s.t))}}
 function size(){if(xr)return;const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w>h?(camOn?44:52):(camOn?63:66);cam.updateProjectionMatrix();if(head)curve()}
 addEventListener('resize',size);size();
 let last=performance.now(),slow=0;
 function frame(now,xf){const dt=Math.min(.1,(now-last)/1e3);last=now;const time=now/1e3;
-  if(playing){T+=dt;if(voiceOK&&!voice.paused&&voice.readyState>2){const e=voice.currentTime-T;T+=Math.abs(e)>.5?e:e*.1}else if(voiceOK&&voice.readyState<3)T-=dt;if(T>=END){T=END;setPlay(false)}}
-  if(xr){if(xf)xr.frame(xf)}else{look(dt);walk(dt)}const s=hydrate(time,dt,T,snap);snap=false;if(camOn){const q=$('tint').style,wet=s.sea>.02&&s.ice<.5;q.background=wet?'#1f7f93':'#b9e2f2';q.opacity=wet?s.sea*.42:s.snow*.14+s.ice*.4}if(!$('bottom').hidden)readout(s);ambient(s,time);R.render(scene,cam);
+  if(playing){T+=dt;if(voiceOK&&!voice.paused&&!voice.ended&&T<voice.duration-.2&&voice.readyState>2){const e=voice.currentTime-T;T+=Math.abs(e)>.5?e:e*.1}else if(voiceOK&&!voice.ended&&T<470&&voice.readyState<3)T-=dt;if(T>=END){T=END;setPlay(false)}}
+  if(xr){if(xf)xr.frame(xf)}else{look(dt);walk(dt)}const s=hydrate(time,dt,T,snap);snap=false;if(camOn){const q=$('tint').style,wet=s.sea>.02&&s.ice<.5;q.background=s.dusk>.02?'#0b1026':wet?'#1f7f93':'#b9e2f2';q.opacity=s.dusk>.02?s.dusk*.5:wet?s.sea*.42:s.snow*.14+s.ice*.4}if(!$('bottom').hidden)readout(s);ambient(s,time);extraSounds(s);R.render(scene,cam);
   if(dt>.045)slow++;else slow=Math.max(0,slow-1);if(!xr&&slow>40&&R.getPixelRatio()>1){R.setPixelRatio(1);R.setSize(innerWidth,innerHeight,false);slow=0}}
 R.setAnimationLoop(frame);
 window.jarvso={seek,setPlay,turn:(y,p=.02)=>{dragY=y;dragP=p},herd:()=>HERD.filter(a=>a.m.visible).map(a=>a.k),kinds:Object.keys(make),show:k=>{const m=make[k]();return m},THREE_:{scene,cam,R},areas:()=>AREAS.filter(a=>a.on).map(a=>({k:a.kinds[0],x:+a.nx.toFixed(1),z:+a.nz.toFixed(1),here:+a.here.toFixed(2),met:a.met})),info:()=>({seen,awake:awake?.kinds[0],eye:G.uEye.value.toArray().map(v=>+v.toFixed(2)),steps,xr:xr?.info(),T,playing,voice:voice.currentTime,voiceOK,tris:R.info.render.triangles,calls:R.info.render.calls})};
