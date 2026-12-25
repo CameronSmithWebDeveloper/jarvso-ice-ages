@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Järvsö ice ages</title>
-<meta name="claude:search" content="A narrated augmented reality journey for phones. A 3D valley in Järvsö, Sweden, appears around the viewer over the camera picture and changes through 600,000 years of ice ages: forests die, glaciers arrive, mammoths, reindeer, elk and seals come and go. Five minutes of spoken narration with captions and a climate timeline to scrub.">
+<meta name="claude:search" content="A narrated augmented reality journey for phones. Animals and trees appear in the viewer's real surroundings through the camera and change through 600,000 years of ice ages in Järvsö, Sweden: forests die and regrow, and mammoths, reindeer, elk and seals come and go. Without a camera it shows a full 3D valley. Five minutes of narration with captions and a climate timeline to scrub.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&display=swap">
 <style>
@@ -31,7 +31,7 @@ button.quiet{background:#ffffff24;color:var(--ink);padding:0 16px}
 button:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
 #play{min-width:96px}@media(max-width:560px){#bottom .row{flex-wrap:wrap;justify-content:space-between}#bottom label{order:3;flex:1 0 100%}#cap{font-size:17px}}
 label{flex:1;display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:8px;align-items:center;font-size:14px}
-#mix{width:100%;height:44px;accent-color:var(--ink)}
+#tall{width:100%;height:44px;accent-color:var(--ink)}
 #intro{bottom:0;padding-top:120px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px);background:linear-gradient(#0c1f2600,#0c1f26e6 45%)}
 #intro>*{max-width:620px;margin-inline:auto}
 #intro h1{font-size:clamp(38px,11vw,52px);line-height:1.02;font-weight:600;margin-block:0 12px;text-wrap:balance}
@@ -52,12 +52,12 @@ label{flex:1;display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:8
   <p id="cap" aria-live="off"></p>
   <div id="line"><svg aria-hidden="true"></svg><input id="seek" type="range" min="0" max="320" step="0.1" value="0" aria-label="Place in the story"></div>
   <div class="row"><button id="play">Pause</button>
-    <label id="mixl"><span>My world</span><input id="mix" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Blend between camera and ancient valley"><span>Ice age</span></label>
+    <label id="tallL"><span>Ground: higher</span><input id="tall" type="range" min="0.6" max="2.6" step="0.02" value="1.6" aria-label="Move the animals and plants up or down to meet your real ground"><span>lower</span></label>
     <button class="quiet" id="face">Recentre</button></div>
 </div>
 <div id="intro">
   <h1>Järvsö through the ice ages</h1>
-  <p>600,000 years in about five minutes. Stand somewhere open, turn your sound up, hold your phone up and turn around as the valley changes.</p>
+  <p>600,000 years in about five minutes. Stand in an open, flat place with your sound up. Ancient animals and plants appear in your real surroundings, so turn around as you listen.</p>
   <div class="row"><button id="go">Start in AR</button><button class="quiet" id="nocam">Watch without camera</button></div>
   <p id="note" role="status"></p>
 </div>
@@ -126,7 +126,7 @@ function stateAt(T){
   for(const k of KEYS)s[k]=mix(A[k],C[k],SMOOTH.includes(k)?f*f*(3-2*f):f);
   return s;
 }
-const phase=s=>s.top>.5?'Standing on the ice sheet':s.ice>.55?'Buried under the ice':s.sea>.4?'An arm of the ancient Baltic':s.ice>.15?'The ice is moving':s.farm>.5&&s.y<400?'Järvsö':s.mam>.4?'Mammoth steppe':s.snow>.6?'Deep cold':s.green<.8&&s.t<=-3&&s.spruce+s.pine>.25?'The forest is dying back':s.green<.35?'Tundra':(s.spruce+s.pine+s.birch)<1.2?'Forest edge':s.t>1.5?'Warmer than today':'Boreal forest';
+const phase=s=>camOn&&s.sea>.4?'Deep under the ancient Baltic':s.top>.5?'Standing on the ice sheet':s.ice>.55?'Buried under the ice':s.sea>.4?'An arm of the ancient Baltic':s.ice>.15?'The ice is moving':s.farm>.5&&s.y<400?'Järvsö':s.mam>.4?'Mammoth steppe':s.snow>.6?'Deep cold':s.green<.8&&s.t<=-3&&s.spruce+s.pine>.25?'The forest is dying back':s.green<.35?'Tundra':(s.spruce+s.pine+s.birch)<1.2?'Forest edge':s.t>1.5?'Warmer than today':'Boreal forest';
 
 /* ---------- Scene ---------- */
 const cv=$('gl'), R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'high-performance'});
@@ -136,9 +136,9 @@ scene.fog=new THREE.FogExp2(0xffffff,.002);
 const SUN=new THREE.Vector3(.6,.55,.4).normalize(), sun=new THREE.DirectionalLight(0xffffff,.85), hemi=new THREE.HemisphereLight(0xffffff,0x887766,.85);
 sun.position.copy(SUN);scene.add(sun,hemi);
 const u=v=>({value:v}), C=h=>new THREE.Color(h);
-const G={uTime:u(0),uSnow:u(0),uGreen:u(1),uForest:u(1),uFarm:u(1),uIce:u(0),uSea:u(0),uTop:u(0),uFogC:u(C('#fff')),uFogD:u(.002),uSkyT:u(C('#58a')),uSunC:u(C('#fff1d2')),uAmb:u(C('#8fa3b5')),uSun:u(SUN),uCam:u(0),uSkyA:u(1),uGrass:u(1),uEye:u(new THREE.Vector3())};
+const G={uTime:u(0),uSnow:u(0),uGreen:u(1),uForest:u(1),uFarm:u(1),uIce:u(0),uSea:u(0),uTop:u(0),uFogC:u(C('#fff')),uFogD:u(.002),uSkyT:u(C('#58a')),uSunC:u(C('#fff1d2')),uAmb:u(C('#8fa3b5')),uSun:u(SUN),uCam:u(0),uSkyA:u(1),uGrass:u(1),uEye:u(new THREE.Vector3()),uFlat:u(0)};
 const LIB=`
-uniform float uTime,uSnow,uGreen,uForest,uFarm,uIce,uSea,uTop,uFogD,uCam,uSkyA,uGrass;uniform vec3 uFogC,uSkyT,uSunC,uAmb,uSun,uEye;
+uniform float uTime,uSnow,uGreen,uForest,uFarm,uIce,uSea,uTop,uFogD,uCam,uSkyA,uGrass,uFlat;uniform vec3 uFogC,uSkyT,uSunC,uAmb,uSun,uEye;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 float fb(vec2 p){return ns(p)*.55+ns(p*2.1+7.)*.3+ns(p*4.3+3.)*.15;}
@@ -157,7 +157,7 @@ function H(x,z){
   y+=85*Math.exp(-((x-175)**2+(z+185)**2)/(2*75*75))+2.4*Math.exp(-(x*x+z*z)/160);
   return Math.min(178,mix(-3.2,y,ss(7,14,d)));
 }
-const rnd=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(4711);
+let ground,snowPts;const rnd=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(4711);
 
 { // ground
   const g=new THREE.PlaneGeometry(1,1,150,150).rotateX(-Math.PI/2),p=g.attributes.position;
@@ -176,7 +176,7 @@ const rnd=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(4711);
    c=mix(c,vec3(.52,.47,.38),smoothstep(1.3,.3,w.y)*.8);c*=.82+.36*f;
    float sn=smoothstep(.0,.25,uSnow*1.35-(a*.55+f*.25)-(1.-N.y)*.7);c=mix(c,vec3(.80,.86,.93)*(.92+.12*f),sn);
    gl_FragColor=vec4(foggy(lit(c,N),w),mix(1.,smoothstep(1.6,4.5,distance(w,uEye-vec3(0,1.7,0))),uCam));}`,{transparent:true}));
-  m.renderOrder=1;scene.add(m);
+  m.renderOrder=1;scene.add(m);ground=m;
 }
 const water=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500).rotateX(-Math.PI/2),mat(
  `varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
@@ -212,14 +212,14 @@ const chain=(pts,r1,r2,s=7)=>pts.slice(1).map((p,i)=>limb(pts[i],p,mix(r1,r2,i/(
 
 /* ---------- Plants: grow, brown, shed, fall, all from one number per species ---------- */
 const species={},plants=[];
-function plant(key,geo,n,place,hue){
+const shadows=[],farPlants=[];function plant(key,geo,n,place,hue,sh=0){
   const g=new THREE.InstancedBufferGeometry();for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);
   const P=[],S=[];let guard=0;
   while(P.length/3<n&&guard++<n*30){const q=place();if(!q)continue;P.push(q[0],H(q[0],q[1])-.15,q[1]);S.push(q[2],rnd()*6.28,rnd())}
   g.setAttribute('iP',new THREE.InstancedBufferAttribute(new Float32Array(P),3));g.setAttribute('iS',new THREE.InstancedBufferAttribute(new Float32Array(S),3));g.instanceCount=P.length/3;
   const x=species[key]||{uA:u(1),uD:u(0),uHue:u(C(hue))};
   const m=new THREE.Mesh(g,mat(`attribute vec3 iP,iS,color;attribute float part;uniform float uA,uD;uniform vec3 uHue;varying vec3 vc,w,n;
-   void main(){float l=clamp((uA-iS.z*.7)/.3,0.,1.);if(l<=.001){gl_Position=vec4(2.,2.,2.,1.);return;}
+   void main(){float l=clamp((uA-iS.z*.7)/.3,0.,1.);if(l<=.001||(uFlat>.5&&(length(iP.xz)>42.||fract(iS.z*53.)>.5))){gl_Position=vec4(2.,2.,2.,1.);return;}
    float brown=smoothstep(1.,.72,l)*uD,drop=smoothstep(.72,.42,l)*uD,fall=smoothstep(.42,.06,l)*uD;
    vec3 p=position;p.xz*=mix(1.,.16,drop*part);float sw=sin(uTime*1.3+iP.x*.3+iP.z*.2)*.006*p.y*p.y*.12;p.x+=sw;
    p*=iS.x*mix(l,smoothstep(0.,.08,l),uD);
@@ -227,9 +227,13 @@ function plant(key,geo,n,place,hue){
    float c=cos(iS.y),s=sin(iS.y);p.xz=mat2(c,s,-s,c)*p.xz;N.xz=mat2(c,s,-s,c)*N.xz;
    vc=mix(color,color*uHue*2.,part*fract(iS.z*17.)*.55);vc=mix(vc,vec3(.42,.24,.11)*(.7+color.g),brown*part);vc=mix(vc,vec3(.45,.42,.38),drop*(1.-part*.4)*.7);
    vc=mix(vc,vec3(.92,.95,1.),smoothstep(.15,.7,uSnow)*smoothstep(-.1,.6,N.y)*.85);
-   w=p+iP;n=N;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+   w=p+iP*vec3(1.,1.-uFlat,1.);n=N;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
    `varying vec3 vc,w,n;void main(){gl_FragColor=vec4(foggy(lit(vc,normalize(n)),w),1.);}`,{side:THREE.DoubleSide},x));
-  m.frustumCulled=false;m.renderOrder=1;scene.add(m);species[key]=x;plants.push(m);return m;
+  m.frustumCulled=false;m.renderOrder=1;scene.add(m);species[key]=x;plants.push(m);
+  if(sh){const d=new THREE.InstancedBufferGeometry(),c=new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2);for(const k in c.attributes)d.setAttribute(k,c.attributes[k]);d.setIndex(c.index);d.setAttribute("iP",g.attributes.iP);d.setAttribute("iS",g.attributes.iS);d.instanceCount=g.instanceCount;
+    const q=new THREE.Mesh(d,mat(`attribute vec3 iP,iS;uniform float uA;varying vec2 v;void main(){v=position.xz;float l=clamp((uA-iS.z*.7)/.3,0.,1.);if(l<=.02||length(iP.xz)>42.||fract(iS.z*53.)>.5){gl_Position=vec4(2.,2.,2.,1.);return;}
+     gl_Position=projectionMatrix*viewMatrix*vec4(position*iS.x*l*${sh.toFixed(1)}+vec3(iP.x,.015,iP.z),1.);}`,`varying vec2 v;void main(){gl_FragColor=vec4(.03,.05,.05,.42*smoothstep(1.,.1,length(v)));}`,{transparent:true,depthWrite:false},x));q.frustumCulled=false;q.visible=false;q.renderOrder=1;scene.add(q);shadows.push(q)}
+  else farPlants.push(m);return m;
 }
 function tier(y,r,h,c,s=11){ // one skirt of drooping branches
   const g=new THREE.ConeGeometry(r,h,s,1,true),p=g.attributes.position;
@@ -245,17 +249,17 @@ const leafyG=()=>join([[limb(V(0,0,0),V(.2,1.7,0),.16,.1,6),'#5d4a38'],[limb(V(0
 const spot=(rmin,rmax,pow,s0,s1,dmin=13)=>()=>{const a=rnd()*6.283,r=rmin+(rmax-rmin)*rnd()**pow,x=Math.sin(a)*r,z=Math.cos(a)*r,d=Math.abs(x-riverX(z));
   if(d<dmin||(z<-36&&z>-240&&d<72)||(r<34&&Math.abs(Math.atan2(x,-z))<.34))return;return [x,z,mix(s0,s1,rnd())]};
 const near={spruce:spruceG(),pine:pineG(),birch:birchG(),leaf:leafyG()};fine=0;const far={spruce:spruceG(),pine:pineG(),birch:birchG(),leaf:leafyG()};fine=1;
-plant('spruce',near.spruce,150,spot(13,80,.8,.75,1.65),'#2c5a38');plant('spruce',far.spruce,560,spot(80,370,.8,.8,1.65),'#2c5a38');
-plant('pine',near.pine,70,spot(12,80,.8,.9,1.5),'#4a6a3a');plant('pine',far.pine,300,spot(80,340,.8,.9,1.5),'#4a6a3a');
-plant('birch',near.birch,90,spot(9,75,.8,.7,1.25),'#a0a23a');plant('birch',far.birch,260,spot(75,270,.8,.8,1.3),'#a0a23a');
-plant('leaf',near.leaf,85,spot(7,70,.9,.6,1.25,12),'#7a9a30');plant('leaf',far.leaf,130,spot(70,190,.9,.7,1.3),'#7a9a30');
+plant('spruce',near.spruce,150,spot(13,80,.8,.75,1.65),'#2c5a38',2.7);plant('spruce',far.spruce,560,spot(80,370,.8,.8,1.65),'#2c5a38');
+plant('pine',near.pine,70,spot(12,80,.8,.9,1.5),'#4a6a3a',2.1);plant('pine',far.pine,300,spot(80,340,.8,.9,1.5),'#4a6a3a');
+plant('birch',near.birch,90,spot(9,75,.8,.7,1.25),'#a0a23a',1.8);plant('birch',far.birch,260,spot(75,270,.8,.8,1.3),'#a0a23a');
+plant('leaf',near.leaf,85,spot(7,70,.9,.6,1.25,12),'#7a9a30',2.0);plant('leaf',far.leaf,130,spot(70,190,.9,.7,1.3),'#7a9a30');
 { // grass and flowers
   const p=[],c=[];for(let i=0;i<5;i++){const a=i*1.26,x=Math.cos(a)*.1,z=Math.sin(a)*.1,h=.32+.16*(i%3),d=V(Math.sin(a)*.025,0,-Math.cos(a)*.025);p.push(x-d.x,0,z-d.z,x+d.x,0,z+d.z,x*2.8,h,z*2.8);c.push(0,0,1)}
   const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('tip',new THREE.Float32BufferAttribute(c,1));
   const I=[];while(I.length<3400*4){const a=rnd()*6.283,r=1.2+44*rnd()**.8,x=Math.sin(a)*r,z=Math.cos(a)*r;if(Math.abs(x-riverX(z))<12.6)continue;I.push(x,H(x,z)-.03,z,rnd())}
   g.setAttribute('iP',new THREE.InstancedBufferAttribute(new Float32Array(I),4));
   const m=new THREE.Mesh(g,mat(`attribute vec4 iP;attribute float tip;varying vec3 c,w;void main(){float s=clamp((uGrass-iP.w*.8)/.2,0.,1.)*(.7+fract(iP.w*31.)*.9);float a=iP.w*40.;vec3 p=position*s;p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;
-    p.x+=tip*s*(sin(uTime*1.7+iP.x*.5+iP.z*.3)*.05+uSnow*.12*sin(uTime*4.+iP.x));w=p+iP.xyz;
+    p.x+=tip*s*(sin(uTime*1.7+iP.x*.5+iP.z*.3)*.05+uSnow*.12*sin(uTime*4.+iP.x));w=p+iP.xyz*vec3(1.,1.-uFlat,1.);if(uFlat>.5&&fract(iP.w*57.)>.55)w=vec3(0.,-50.,0.);
     c=mix(mix(vec3(.50,.40,.20),vec3(.72,.62,.34),tip),mix(vec3(.16,.28,.08),vec3(.48,.60,.22),tip),smoothstep(.2,.9,uGreen));float f=fract(iP.w*13.);
     if(f>.9)c=mix(c,f>.96?vec3(.98,.95,.85):vec3(.80,.30,.55),tip*smoothstep(.6,1.,uGreen));c=mix(c,vec3(.95),uSnow*tip*.7);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
    `varying vec3 c,w;void main(){gl_FragColor=vec4(foggy(c*(uAmb*.8+uSunC*.5),w),1.);}`,{side:THREE.DoubleSide}));m.frustumCulled=false;m.renderOrder=1;scene.add(m);
@@ -285,6 +289,7 @@ const cap=new THREE.Mesh(new THREE.CircleGeometry(1100,48).rotateX(-Math.PI/2).t
 cap.renderOrder=1;scene.add(cap);
 const bergs=new THREE.Group();for(let i=0;i<16;i++){const [g]=blob(0,0,0,1,'#fff'),a=i*2.4,r=16+i*9;const b=new THREE.Mesh(join([[g,'#e6f5fb']]),new THREE.MeshLambertMaterial({vertexColors:true}));b.position.set(Math.sin(a)*r,0,Math.cos(a)*r);b.userData.s=[1.5+rnd()*4,.5+rnd()*2.2,1.5+rnd()*4];b.renderOrder=3;bergs.add(b)}scene.add(bergs);
 
+let camOn=false; // true once the phone's camera is showing
 /* ---------- Animals ---------- */
 const hide=new THREE.MeshLambertMaterial({vertexColors:true}), shade=new THREE.MeshBasicMaterial({color:0x0a1418,transparent:true,opacity:.28,depthWrite:false});
 function beast(o){ // o: leg height, body length/depth/width, colours, neck, head parts
@@ -314,7 +319,7 @@ const make={
  mam:()=>beast({leg:1.35,len:3.1,dep:1.9,wid:1.5,c:'#6b452b',dark:'#4f321f',lr:.24,hump:.55,ny:.35,dip:.18,body:(y,l,d,w)=>[[(()=>{const g=new THREE.CylinderGeometry(w*1.0,w*1.06,1.25,36,3,true),p=g.attributes.position;for(let i=0;i<p.count;i++){const b=p.getY(i)<-.5;p.setXYZ(i,p.getX(i)*(1+(i%2)*.04),p.getY(i)-(b?(i%3)*.11:0),p.getZ(i))}return flat(g.scale(1,1,l/w*.97).translate(0,y-.62,0))})(),'#54341f'],[limb(V(0,y+.3,-l*.98),V(0,y-.7,-l*1.08),.08,.04),'#33201a']],
    head:(c,k)=>[[ball(0,.25,.35,.62,.78,.62,16),c],[ball(0,.92,.3,.36,.34,.36),k],[ball(0,-.1,.75,.36,.42,.32),c],...[1,-1].map(s=>[ball(s*.62,.15,.2,.08,.32,.2,8),k]),...chain([V(0,-.1,.98),V(0,-.7,1.2),V(0,-1.3,1.22),V(0,-1.8,1.12),V(0,-2.05,1.3)],.24,.08,9).map(g=>[g,'#54351f']),
    ...[1,-1].flatMap(s=>chain([V(s*.24,-.35,.9),V(s*.42,-1.0,1.3),V(s*.68,-1.35,1.85),V(s*.72,-1.15,2.4),V(s*.45,-.65,2.65),V(s*.2,-.38,2.55)],.12,.04,9).map(g=>[g,'#efe4c8'])),...eyes(.44,.22,.82,.035)]}),
- seal:()=>{const g=new THREE.Group();g.add(new THREE.Mesh(join([[ball(0,-.05,0,.3,.26,.85,14),'#5c646a'],[ball(0,.2,.75,.19,.2,.24),'#666f75'],[ball(0,.15,.95,.1,.09,.1),'#7f888d'],[ball(0,.18,1.05,.03,.025,.02,6),'#111111'],...eyes(.11,.26,.9,.03),[ball(0,-.02,-.95,.2,.03,.22,8),'#4a5257']]),hide));g.userData={swim:1};return g}
+ seal:()=>{const g=new THREE.Group();g.add(new THREE.Mesh(join([[ball(0,-.05,0,.3,.26,.85,14),'#5c646a'],[ball(0,.2,.75,.19,.2,.24),'#666f75'],[ball(0,.15,.95,.1,.09,.1),'#7f888d'],[ball(0,.18,1.05,.03,.025,.02,6),'#111111'],...eyes(.11,.26,.9,.03),[ball(0,-.03,-.75,.17,.15,.35,10),'#5c646a'],...[1,-1].flatMap(s=>[[limb(V(s*.05,-.03,-1),V(s*.16,-.03,-1.35),.06,.03),'#4a5257'],[limb(V(s*.24,-.12,.35),V(s*.5,-.25,.1),.08,.04),'#4a5257']])]),hide));g.userData={swim:1};return g}
 };
 // species, home x, home z, roaming radius, speed
 const HERD=[['elk',9,-17,5,.10],['elk',21,-9,6,.08],['elk',-6,24,6,.09],['wolf',19,-31,9,.17],['wolf',23,-34,9,.17],['wolf',30,16,8,.15],
@@ -326,13 +331,13 @@ const HERD=[['elk',9,-17,5,.10],['elk',21,-9,6,.08],['elk',-6,24,6,.09],['wolf',
 function animals(s,time,dt){
   for(const a of HERD){const p=s[a.k];if(p<.02){a.m.visible=false;a.on=0;continue}
     const w=time*a.v+a.f,q=w+Math.sin(w*2)*.5,out=(1-ss(0,1,p))*38,len=Math.hypot(a.x,a.z);
-    const x=a.x+Math.sin(q)*a.r+a.x/len*out,z=a.z+Math.sin(q*1.31+a.f)*a.r*.8+a.z/len*out;
+    const near=camOn?.72:1,x=(a.x+Math.sin(q)*a.r+a.x/len*out)*near,z=(a.z+Math.sin(q*1.31+a.f)*a.r*.8+a.z/len*out)*near;
     if(!a.on){a.px=x;a.pz=z;a.on=1}
     const dx=x-a.px,dz=z-a.pz,sp=Math.hypot(dx,dz)/Math.max(dt,.001);a.px=x;a.pz=z;
     if(sp>.03){let d=Math.atan2(dx,dz)-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));a.yaw+=d*Math.min(1,dt*3)}
     const u=a.m.userData;a.m.visible=true;a.m.scale.setScalar(a.s*ss(0,.15,p));a.m.rotation.y=a.yaw;
-    if(u.swim){a.m.position.set(x,water.position.y+Math.sin(time*1.1+a.f)*.13-.02,z);a.m.rotation.x=Math.sin(time*1.1+a.f+1)*.1;continue}
-    a.m.position.set(x,H(x,z),z);a.step+=Math.min(sp,5)*dt/u.L*1.9;const amp=clamp(sp*.6,0,.5);
+    if(u.swim){a.m.position.set(x,camOn?1.5+(a.f%1.6)+Math.sin(time*.6+a.f)*.45:water.position.y+Math.sin(time*1.1+a.f)*.13-.02,z);a.m.rotation.x=Math.sin(time*1.1+a.f+1)*.1;continue}
+    a.m.position.set(x,camOn?0:H(x,z),z);a.step+=Math.min(sp,5)*dt/u.L*1.9;const amp=clamp(sp*.6,0,.5);
     u.legs.forEach((l,i)=>l.rotation.x=Math.sin(a.step+(i===0||i===3?0:Math.PI)+(i>1?.5:0))*amp);
     const graze=(1-ss(.08,.5,sp))*(.55+.45*Math.sin(time*.35+a.f*2));u.dipNow=mix(u.dipNow||0,graze>.45?1:0,Math.min(1,dt*1.4));
     u.hd.rotation.x=u.dipNow*u.dip+Math.sin(time*1.4+a.f)*.03;u.hd.rotation.y=(1-u.dipNow)*Math.sin(time*.4+a.f)*.3;
@@ -360,7 +365,7 @@ farm.traverse(o=>o.renderOrder=3);camp.traverse(o=>o.renderOrder=3);scene.add(fa
 /* ---------- Snowfall ---------- */
 {var snowN=u(0),snowV=u(1);const n=1300,a=new Float32Array(n*3);for(let i=0;i<n*3;i++)a[i]=rnd();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));
  const m=new THREE.Points(g,mat(`uniform float uN,uV;varying float a;void main(){vec3 p=position;p.y-=uTime*(.09+.05*p.x);p.x+=uTime*.12*uV+sin(uTime+position.z*30.)*.02;p.z+=uTime*.03;p=fract(p)*vec3(34.,20.,34.)-vec3(17.,8.,17.);
-  a=step(position.z,uN);vec4 v=viewMatrix*vec4(p+uEye,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(46./-v.z,1.5,15.);}`,`varying float a;void main(){float d=length(gl_PointCoord-.5);if(a<.5||d>.5)discard;gl_FragColor=vec4(1.,1.,1.,(1.-d*2.)*.9);}`,{transparent:true,depthWrite:false},{uN:snowN,uV:snowV}));m.frustumCulled=false;m.renderOrder=15;scene.add(m)}
+  a=step(position.z,uN);vec4 v=viewMatrix*vec4(p+uEye,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(46./-v.z,1.5,15.);}`,`varying float a;void main(){float d=length(gl_PointCoord-.5);if(a<.5||d>.5)discard;gl_FragColor=vec4(1.,1.,1.,(1.-d*2.)*.9);}`,{transparent:true,depthWrite:false},{uN:snowN,uV:snowV}));m.frustumCulled=false;m.renderOrder=15;scene.add(m);snowPts=m}
 
 /* ---------- Put a moment in time on screen ---------- */
 const pal={warm:[C('#dfe9e6'),C('#4c8fc4'),C('#fff0cf'),C('#93a6b2')],cold:[C('#cdd9e2'),C('#7d9db8'),C('#e6ecf4'),C('#a3b4c6')],top:[C('#e4f0f6'),C('#3f86c0'),C('#fffaf0'),C('#a9c0d4')]};
@@ -379,11 +384,15 @@ const hydrate=(time,dt,T,snap)=>{
   bergs.visible=s.sea>.2;bergs.position.y=water.position.y;bergs.children.forEach((b,i)=>{const k=ss(.3,1,s.sea)*(i<5+s.ice*30?1:.0001);b.scale.set(b.userData.s[0]*k,b.userData.s[1]*k,b.userData.s[2]*k);b.rotation.y=i+time*.02;b.position.y=Math.sin(time*.6+i)*.1});
   farm.visible=s.farm>.02;farm.scale.y=Math.max(.02,ss(0,1,s.farm));camp.visible=s.camp>.05;camp.userData.f.scale.set(1,.8+.3*Math.sin(time*11)+.15*Math.sin(time*23),1);
   snowN.value=dome.visible&&domeA.value>.9?0:clamp((s.snow-.3)*1.2)*(1-s.top*.5);snowV.value=1+s.snow*2;
+  if(camOn){ // AR: only animals and plants are drawn; ground, sky and buildings are the real ones
+    cam.position.set(0,+$('tall').value,0);G.uEye.value.copy(cam.position);G.uFogD.value=scene.fog.density=.0008;
+    for(const o of [ground,water,sky,glacier,dome,cap,bergs,farm,camp,snowPts,...farPlants])o.visible=false}
+  if(camOn)G.uGrass.value*=1-ss(0,.4,s.sea);G.uFlat.value=camOn?1:0;for(const o of shadows)o.visible=camOn;
   animals(s,time,dt);birds(s.bird,time);return s;
 };
 
 /* ---------- Looking around: phone sensors, or drag ---------- */
-let sensor=null,yaw0=null,dragY=0,dragP=.02,camOn=false;
+let sensor=null,yaw0=null,dragY=0,dragP=.02;
 const eu=new THREE.Euler(),qS=new THREE.Quaternion(),qA=new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),qO=new THREE.Quaternion(),qY=new THREE.Quaternion(),Zx=V(0,0,1),Yx=V(0,1,0),rad=Math.PI/180;
 function onTilt(e){if(e.alpha==null||e.beta==null)return;eu.set(e.beta*rad,e.alpha*rad,-e.gamma*rad,'YXZ');qS.setFromEuler(eu).multiply(qA).multiply(qO.setFromAxisAngle(Zx,-(screen.orientation?.angle??window.orientation??0)*rad));
   sensor=1;if(yaw0===null){const f=V(0,0,-1).applyQuaternion(qS);yaw0=Math.hypot(f.x,f.z)>.15?Math.atan2(f.x,-f.z):null;if(yaw0!==null)dragY=0}}
@@ -413,9 +422,7 @@ $('play').onclick=()=>setPlay(!playing);$('seek').oninput=e=>seek(e.target.value
 $('face').onclick=()=>{yaw0=null;dragY=0;dragP=.02};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)setPlay(false)});
 
-/* ---------- Blend between the camera picture and the valley ---------- */
-function blend(){const m=camOn?+$('mix').value:1;G.uSkyA.value=camOn?ss(.5,1,m):1;G.uCam.value=camOn?1-ss(.7,1,m):0;cv.style.opacity=camOn?mix(.12,1,ss(0,.5,m)):1}
-$('mix').oninput=blend;blend();$('mixl').hidden=true;
+$('tallL').hidden=true;
 
 /* ---------- Start ---------- */
 let perms=null,pstate={};
@@ -424,7 +431,7 @@ const note=t=>$('note').textContent=t;
 async function motion(){ // must be reached straight from the tap: iOS insists
   const D=window.DeviceOrientationEvent;let ask=null;if(D?.requestPermission)ask=D.requestPermission().catch(()=>'denied');
   return async()=>{if(ask)await ask;addEventListener('deviceorientation',onTilt);await new Promise(r=>setTimeout(r,1000));return !!sensor}}
-async function camera(){try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});const v=$('cam');v.srcObject=s;v.hidden=false;await v.play().catch(()=>{});camOn=true;$('mixl').hidden=false;blend();return true}catch(e){return false}}
+async function camera(){try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}});const v=$('cam');v.srcObject=s;v.hidden=false;await v.play().catch(()=>{});camOn=true;$('tallL').hidden=false;size();return true}catch(e){return false}}
 function open(msg){$('intro').hidden=true;$('top').hidden=$('bottom').hidden=false;curve();T=0;snap=true;startAmbient();setPlay(true);if(msg){hint=msg;hintT=performance.now()+6000}}
 let hint='',hintT=0,ready=false,msg='';
 $('go').onclick=async()=>{
@@ -448,12 +455,12 @@ function readout(s){const y=s.y,n=y>2e4?Math.round(y/1e3)*1e3:Math.round(y/100)*
   const t=Math.round(Math.abs(s.t));$('phase').textContent=phase(s)+(n<100||!t?'':`, roughly ${t}°C ${s.t<0?'colder':'warmer'} than today`);
   $('co2').hidden=!(T>287&&T<301.5);let c='';for(const q of CAPS)if(T>=q[0])c=q[1];if(performance.now()<hintT)c=hint;if(c!==lastCap)$('cap').textContent=lastCap=c;
   $('seek').value=T;if(head){head.setAttribute('transform',`translate(${head.X(T)} 0)`);head.lastChild.setAttribute('cy',head.Y(s.t))}}
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w>h?52:66;cam.updateProjectionMatrix();if(head)curve()}
+function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w>h?(camOn?44:52):(camOn?63:66);cam.updateProjectionMatrix();if(head)curve()}
 addEventListener('resize',size);size();
 let last=performance.now(),slow=0;
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)/1e3);last=now;const time=now/1e3;
   if(playing){T+=dt;if(voiceOK&&!voice.paused&&voice.readyState>2){const e=voice.currentTime-T;T+=Math.abs(e)>.5?e:e*.1}else if(voiceOK&&voice.readyState<3)T-=dt;if(T>=END){T=END;setPlay(false)}}
-  look(dt);const s=hydrate(time,dt,T,snap);snap=false;$('tint').style.opacity=camOn?s.snow*.22:0;if(!$('bottom').hidden)readout(s);ambient(s,time);R.render(scene,cam);
+  look(dt);const s=hydrate(time,dt,T,snap);snap=false;if(camOn){const q=$('tint').style,wet=s.sea>.02&&s.ice<.5;q.background=wet?'#1f7f93':'#b9e2f2';q.opacity=wet?s.sea*.42:s.snow*.14+s.ice*.4}if(!$('bottom').hidden)readout(s);ambient(s,time);R.render(scene,cam);
   if(dt>.045)slow++;else slow=Math.max(0,slow-1);if(slow>40&&R.getPixelRatio()>1){R.setPixelRatio(1);R.setSize(innerWidth,innerHeight,false);slow=0}}
 requestAnimationFrame(frame);
 window.jarvso={seek,setPlay,turn:(y,p=.02)=>{dragY=y;dragP=p},info:()=>({T,playing,voice:voice.currentTime,voiceOK,tris:R.info.render.triangles,calls:R.info.render.calls})};
